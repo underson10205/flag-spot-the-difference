@@ -79,6 +79,23 @@ class SoundEngine {
       this.playTone(n, 0.26, 'sine', 0.12, i * 0.12);
     });
   }
+
+  playAttack() {
+    this.playTone(260, 0.08, 'triangle', 0.13, 0);
+    this.playTone(140, 0.12, 'sawtooth', 0.09, 0.04);
+  }
+
+  playCrit() {
+    this.playTone(587.33, 0.09, 'square', 0.1, 0);
+    this.playTone(880, 0.16, 'triangle', 0.14, 0.05);
+  }
+
+  playSpecial() {
+    const notes = [440, 554.37, 659.25, 880, 1108.73];
+    notes.forEach((n, i) => {
+      this.playTone(n, 0.18, 'triangle', 0.12, i * 0.05);
+    });
+  }
 }
 
 window.soundEngine = new SoundEngine();

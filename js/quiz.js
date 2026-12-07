@@ -19,6 +19,7 @@
 
   const els = {
     btnLogoHome: document.getElementById('btn-logo-home'),
+    btnHeaderBattle: document.getElementById('btn-header-battle'),
     btnAtlas: document.getElementById('btn-atlas'),
     btnSound: document.getElementById('btn-sound'),
     iconSoundOn: document.getElementById('icon-sound-on'),
@@ -27,6 +28,7 @@
     screenHome: document.getElementById('screen-home'),
     screenQuiz: document.getElementById('screen-quiz'),
     screenResult: document.getElementById('screen-result'),
+    screenBattle: document.getElementById('screen-battle'),
 
     homeBestScore: document.getElementById('home-best-score'),
     homePlayCount: document.getElementById('home-play-count'),
@@ -237,9 +239,17 @@
     els.screenHome.classList.toggle('hidden', name !== 'home');
     els.screenQuiz.classList.toggle('hidden', name !== 'quiz');
     els.screenResult.classList.toggle('hidden', name !== 'result');
+    if (els.screenBattle) {
+      els.screenBattle.classList.toggle('hidden', name !== 'battle');
+    }
     if (name !== 'quiz') stopTimer();
+    if (name !== 'battle' && window.countryBattle) {
+      window.countryBattle.stop();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  window.switchAppScreen = showScreen;
 
   function updateHomeStats() {
     els.homeBestScore.textContent = `${stats.bestScore.toLocaleString()} pt`;
@@ -613,11 +623,17 @@
     requestAnimationFrame(tick);
   }
 
+  window.launchAppConfetti = launchConfetti;
+
   // Event Listeners
   els.modeCards.forEach((card) => {
     card.addEventListener('click', () => {
       selectedMode = card.dataset.mode;
       els.modeCards.forEach((c) => c.classList.toggle('active', c === card));
+      els.btnStart.textContent =
+        selectedMode === 'battle'
+          ? '⚔️ 国バトルへ進む →'
+          : 'クイズを始める（全10問） →';
     });
   });
 
@@ -629,7 +645,18 @@
     });
   });
 
-  els.btnStart.addEventListener('click', startQuiz);
+  els.btnStart.addEventListener('click', () => {
+    if (selectedMode === 'battle' && window.countryBattle) {
+      window.countryBattle.open();
+    } else {
+      startQuiz();
+    }
+  });
+  if (els.btnHeaderBattle) {
+    els.btnHeaderBattle.addEventListener('click', () => {
+      if (window.countryBattle) window.countryBattle.open();
+    });
+  }
   els.btnNext.addEventListener('click', goNext);
   els.btnReplay.addEventListener('click', startQuiz);
   els.btnBackHome.addEventListener('click', () => showScreen('home'));

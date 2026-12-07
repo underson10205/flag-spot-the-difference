@@ -32,6 +32,11 @@
       </button>
 
       <div class="header-actions">
+        <button id="btn-header-battle" class="icon-btn battle-nav-btn" type="button">
+          <span aria-hidden="true">⚔️</span>
+          <span>国バトル</span>
+        </button>
+
         <button id="btn-atlas" class="icon-btn" type="button">
           <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v15H5.5A2.5 2.5 0 0 0 3 19.5V4.5z"/>
@@ -121,6 +126,14 @@
                 <span class="mode-tag">24問</span>
               </div>
               <p class="mode-desc">色の意味やユニークな由来など、国と国旗の豆知識</p>
+            </button>
+
+            <button class="mode-card mode-card-battle" data-mode="battle" type="button">
+              <div class="mode-card-top">
+                <span class="mode-title">⚔️ 国バトル</span>
+                <span class="mode-tag tag-battle">NEW</span>
+              </div>
+              <p class="mode-desc">好きな2つの国名を日本語で入力して対戦させる！</p>
             </button>
           </div>
         </div>
@@ -245,6 +258,126 @@
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================
+         COUNTRY BATTLE SCREEN (2カ国対戦モード)
+         =================================================================== -->
+    <section id="screen-battle" class="screen hidden">
+      <!-- Setup Card -->
+      <div id="battle-setup" class="battle-card">
+        <div class="battle-head">
+          <div>
+            <h2>⚔️ 国バトル — 2カ国対戦モード</h2>
+            <p class="battle-sub">戦わせたい2つの国名を<strong>日本語で入力</strong>してください（例：日本、アメリカ、フランス、韓国、ブラジル など）</p>
+          </div>
+          <button id="battle-btn-back" class="ghost-btn" type="button">← ホームへ</button>
+        </div>
+
+        <div class="battle-inputs-grid">
+          <div class="fighter-input-col">
+            <label for="battle-input-1" class="fighter-label label-p1">1P（左の国）</label>
+            <div class="input-wrap">
+              <input id="battle-input-1" class="battle-input" type="text" value="日本" placeholder="例：日本、アメリカ、スイス..." autocomplete="off" />
+              <div id="battle-suggest-1" class="suggest-box hidden"></div>
+            </div>
+            <div id="battle-preview-1" class="fighter-preview"></div>
+          </div>
+
+          <div class="battle-vs-badge" aria-hidden="true">VS</div>
+
+          <div class="fighter-input-col">
+            <label for="battle-input-2" class="fighter-label label-p2">2P（右の国）</label>
+            <div class="input-wrap">
+              <input id="battle-input-2" class="battle-input" type="text" value="アメリカ合衆国" placeholder="例：フランス、イギリス、ブラジル..." autocomplete="off" />
+              <div id="battle-suggest-2" class="suggest-box hidden"></div>
+            </div>
+            <div id="battle-preview-2" class="fighter-preview"></div>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <span class="preset-label">人気の対戦カード：</span>
+          <button class="preset-chip" data-p1="日本" data-p2="アメリカ合衆国" type="button">日本 vs アメリカ</button>
+          <button class="preset-chip" data-p1="イギリス" data-p2="フランス" type="button">イギリス vs フランス</button>
+          <button class="preset-chip" data-p1="ブラジル" data-p2="アルゼンチン" type="button">ブラジル vs アルゼンチン</button>
+          <button class="preset-chip" data-p1="日本" data-p2="大韓民国" type="button">日本 vs 韓国</button>
+        </div>
+
+        <p id="battle-error" class="battle-error hidden" role="alert"></p>
+
+        <div class="battle-setup-actions">
+          <button id="battle-btn-random" class="secondary-btn" type="button">🎲 ランダムで選ぶ</button>
+          <button id="battle-btn-fight" class="primary-btn battle-fight-btn" type="button">⚔️ バトル開始！</button>
+        </div>
+      </div>
+
+      <!-- Animated Battle Arena -->
+      <div id="battle-arena" class="battle-card hidden">
+        <div class="arena-top-bar">
+          <div id="battle-banner" class="battle-banner">⚔️ バトル開始！</div>
+          <div class="arena-controls">
+            <button id="battle-btn-speed" class="ghost-btn" type="button">速度：1x</button>
+            <button id="battle-btn-rematch" class="primary-btn hidden" type="button">もう一戦！</button>
+            <button id="battle-btn-change" class="secondary-btn hidden" type="button">別の国で戦う</button>
+          </div>
+        </div>
+
+        <div class="battle-stage">
+          <div id="fighter-card-1" class="fighter-card">
+            <div id="fighter-crown-1" class="winner-crown hidden">👑 WINNER</div>
+            <div id="fighter-pop-1" class="dmg-pop"></div>
+            <div class="fighter-header">
+              <span class="fighter-side side-p1">1P</span>
+              <h3 id="fighter-name-1" class="fighter-name">日本</h3>
+            </div>
+            <div class="fighter-flag-box">
+              <svg id="fighter-flag-1" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="flag-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">HP</span>
+              <div class="hp-track"><div id="fighter-hp-1" class="hp-fill" style="width: 100%"></div></div>
+              <span id="fighter-hp-text-1" class="bar-val mono">300 / 300</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">SP</span>
+              <div class="sp-track"><div id="fighter-sp-1" class="sp-fill" style="width: 20%"></div></div>
+            </div>
+            <div id="fighter-stats-1" class="fighter-stats mono">ATK 84 / DEF 86 / SPD 92</div>
+          </div>
+
+          <div class="stage-vs" aria-hidden="true">VS</div>
+
+          <div id="fighter-card-2" class="fighter-card">
+            <div id="fighter-crown-2" class="winner-crown hidden">👑 WINNER</div>
+            <div id="fighter-pop-2" class="dmg-pop"></div>
+            <div class="fighter-header">
+              <span class="fighter-side side-p2">2P</span>
+              <h3 id="fighter-name-2" class="fighter-name">アメリカ合衆国</h3>
+            </div>
+            <div class="fighter-flag-box">
+              <svg id="fighter-flag-2" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="flag-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">HP</span>
+              <div class="hp-track"><div id="fighter-hp-2" class="hp-fill" style="width: 100%"></div></div>
+              <span id="fighter-hp-text-2" class="bar-val mono">300 / 300</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">SP</span>
+              <div class="sp-track"><div id="fighter-sp-2" class="sp-fill" style="width: 20%"></div></div>
+            </div>
+            <div id="fighter-stats-2" class="fighter-stats mono">ATK 93 / DEF 85 / SPD 83</div>
+          </div>
+        </div>
+
+        <div class="battle-log-box">
+          <div class="battle-log-title">実況ログ</div>
+          <ul id="battle-log" class="battle-log"></ul>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===================================================================
@@ -268,5 +401,6 @@
   <script src="js/sound.js"></script>
   <script src="js/countries.js"></script>
   <script src="js/quiz.js"></script>
+  <script src="js/battle.js"></script>
 </body>
 </html>
