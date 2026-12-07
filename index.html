@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>国旗の間違い探し — WORLD FLAG SPOTTER</title>
-  <meta name="description" content="本物の国旗と偽物の国旗を並べて見比べ、間違っている箇所を直接タップして見つける国旗の間違い探しゲーム。全18カ国・72箇所の間違いを収録！" />
+  <title>世界と国旗の総合クイズ — WORLD &amp; FLAG QUIZ</title>
+  <meta name="description" content="国旗当て・首都当て・国旗トリビアを楽しめる4択クイズゲーム。全36カ国の高精細SVG国旗図鑑と24問の厳選豆知識を収録！" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -15,45 +15,32 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand">
+      <button id="btn-logo-home" class="brand brand-btn" type="button" title="ホームに戻る">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="26" height="26">
-            <rect x="2" y="4" width="24" height="16" rx="2.5" fill="#172030"/>
-            <rect x="2" y="4" width="11" height="8" rx="1.5" fill="#D93829"/>
-            <circle cx="19" cy="13" r="4.5" fill="none" stroke="#FACC15" stroke-width="2.2"/>
-            <line x1="22.5" y1="16.5" x2="26" y2="20" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="3" y1="4" x2="3" y2="25" stroke="#172030" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+            <ellipse cx="14" cy="14" rx="5.5" ry="11" fill="none" stroke="#2563EB" stroke-width="1.6"/>
+            <line x1="3.5" y1="14" x2="24.5" y2="14" stroke="#2563EB" stroke-width="1.6"/>
+            <path d="M5.5,8.5 Q14,11 22.5,8.5" fill="none" stroke="#2563EB" stroke-width="1.3"/>
+            <path d="M5.5,19.5 Q14,17 22.5,19.5" fill="none" stroke="#2563EB" stroke-width="1.3"/>
           </svg>
         </span>
-        <div class="brand-text">
-          <h1>国旗の間違い探し</h1>
-          <span class="brand-sub">WORLD FLAG SPOTTER</span>
-        </div>
-      </div>
-
-      <nav class="difficulty-tabs" aria-label="難易度選択">
-        <button id="tab-easy" class="diff-tab active" data-diff="easy" type="button">
-          初級 <span class="diff-count">3箇所</span>
-        </button>
-        <button id="tab-medium" class="diff-tab" data-diff="medium" type="button">
-          中級 <span class="diff-count">4箇所</span>
-        </button>
-        <button id="tab-hard" class="diff-tab" data-diff="hard" type="button">
-          上級 <span class="diff-count">5箇所</span>
-        </button>
-      </nav>
+        <span class="brand-text">
+          <h1>世界と国旗の総合クイズ</h1>
+          <span class="brand-sub">WORLD &amp; FLAG QUIZ</span>
+        </span>
+      </button>
 
       <div class="header-actions">
-        <button id="btn-gallery" class="icon-btn" type="button" title="ステージ一覧">
-          <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true">
-            <rect x="2" y="2" width="6.5" height="6.5" rx="1.5"/>
-            <rect x="11.5" y="2" width="6.5" height="6.5" rx="1.5"/>
-            <rect x="2" y="11.5" width="6.5" height="6.5" rx="1.5"/>
-            <rect x="11.5" y="11.5" width="6.5" height="6.5" rx="1.5"/>
+        <button id="btn-atlas" class="icon-btn" type="button">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v15H5.5A2.5 2.5 0 0 0 3 19.5V4.5z"/>
+            <path d="M3 16.5A2.5 2.5 0 0 1 5.5 14H17"/>
           </svg>
-          <span>全18カ国</span>
-          <span id="total-cleared-badge" class="cleared-pill">0/18</span>
+          <span>国旗図鑑</span>
+          <span class="pill-badge">36カ国</span>
         </button>
+
         <button id="btn-sound" class="icon-btn icon-only" type="button" aria-label="効果音のオンオフ" title="効果音のオンオフ">
           <svg id="icon-sound-on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 7.5h3.5L11 4v12l-4.5-3.5H3z" fill="currentColor"/>
@@ -70,153 +57,216 @@
     </div>
   </header>
 
-  <main class="game-main">
-    <!-- Stage Info & HUD -->
-    <section class="hud-bar" aria-label="ステージ情報">
-      <div class="stage-meta">
-        <span id="stage-badge" class="stage-badge">初級 1 / 6</span>
-        <div class="country-heading">
-          <h2 id="country-name">アメリカ合衆国</h2>
-          <span id="country-en" class="country-en">United States</span>
-          <span id="country-region" class="country-region">北アメリカ</span>
-        </div>
-      </div>
-
-      <div class="hud-stats">
-        <div class="stat-group" title="見つけた間違い">
-          <span class="stat-label">発見</span>
-          <div id="progress-dots" class="progress-dots" aria-live="polite"></div>
-          <span id="progress-text" class="stat-value">0 / 3</span>
-        </div>
-
-        <div class="stat-divider" aria-hidden="true"></div>
-
-        <div class="stat-group" title="残りライフ">
-          <span class="stat-label">ライフ</span>
-          <div id="hearts-display" class="hearts-display" aria-label="残りライフ"></div>
+  <main class="app-main">
+    <!-- ===================================================================
+         HOME / MODE SELECT SCREEN
+         =================================================================== -->
+    <section id="screen-home" class="screen">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h2>国旗・首都・豆知識に<br class="sp-br" />挑戦しよう</h2>
+            <p>世界36カ国の国旗と24問の厳選トリビアから、毎回ランダムで10問出題。連続正解でコンボボーナスを狙おう！</p>
+          </div>
+          <div class="hero-stats">
+            <div class="mini-stat">
+              <span class="mini-stat-label">ハイスコア</span>
+              <strong id="home-best-score" class="mini-stat-val mono">0 pt</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">累計プレイ</span>
+              <strong id="home-play-count" class="mini-stat-val mono">0 回</strong>
+            </div>
+          </div>
         </div>
 
-        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="mode-section">
+          <div class="section-label">出題モードを選ぶ</div>
+          <div class="mode-grid" id="mode-grid" role="radiogroup" aria-label="出題モード">
+            <button class="mode-card active" data-mode="mix" type="button">
+              <div class="mode-card-top">
+                <span class="mode-title">おまかせミックス</span>
+                <span class="mode-tag tag-recommend">おすすめ</span>
+              </div>
+              <p class="mode-desc">国旗当て・首都・トリビアをバランスよく出題</p>
+            </button>
 
-        <div class="stat-group" title="経過時間">
-          <span class="stat-label">タイム</span>
-          <span id="timer-display" class="stat-value mono">00:00</span>
+            <button class="mode-card" data-mode="flag-to-name" type="button">
+              <div class="mode-card-top">
+                <span class="mode-title">国旗 → 国名</span>
+                <span class="mode-tag">36カ国</span>
+              </div>
+              <p class="mode-desc">表示された国旗を見て、正しい国名を4択から選ぶ</p>
+            </button>
+
+            <button class="mode-card" data-mode="name-to-flag" type="button">
+              <div class="mode-card-top">
+                <span class="mode-title">国名 → 国旗</span>
+                <span class="mode-tag">ビジュアル</span>
+              </div>
+              <p class="mode-desc">出題された国の国旗を、4つの国旗から見つける</p>
+            </button>
+
+            <button class="mode-card" data-mode="capital" type="button">
+              <div class="mode-card-top">
+                <span class="mode-title">首都クイズ</span>
+                <span class="mode-tag">地理</span>
+              </div>
+              <p class="mode-desc">国旗と国名を見て、その国の首都を4択から選ぶ</p>
+            </button>
+
+            <button class="mode-card" data-mode="trivia" type="button">
+              <div class="mode-card-top">
+                <span class="mode-title">国旗トリビア</span>
+                <span class="mode-tag">24問</span>
+              </div>
+              <p class="mode-desc">色の意味やユニークな由来など、国と国旗の豆知識</p>
+            </button>
+          </div>
         </div>
 
-        <button id="btn-hint" class="hint-btn" type="button">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7.5 14.5h5M8.5 17h3M10 2.5a5 5 0 0 0-3 9c.7.6 1 1.2 1 2h4c0-.8.3-1.4 1-2a5 5 0 0 0-3-9z"/>
-          </svg>
-          <span>ヒント</span>
-          <span id="hint-count" class="hint-count">2</span>
-        </button>
-
-        <button id="btn-restart" class="ghost-btn" type="button" title="このステージをやり直す">
-          やり直す
-        </button>
-      </div>
-    </section>
-
-    <!-- Instruction line -->
-    <p id="instruction-banner" class="instruction-banner">
-      左右の国旗を見比べて、<strong>間違っている箇所</strong>をタップしてください（どちらの国旗をタップしてもOK！）
-    </p>
-
-    <!-- Side-by-Side Comparison Arena -->
-    <section class="arena" aria-label="国旗の比較エリア">
-      <div class="flag-card" id="card-real">
-        <div class="flag-card-header">
-          <span class="flag-tag tag-real">本物</span>
-          <span class="flag-tag-sub">ORIGINAL</span>
-        </div>
-        <div class="flag-frame" id="frame-real" role="button" tabindex="0" aria-label="本物の国旗（間違いの箇所をタップできます）">
-          <svg id="svg-real" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
-          <svg id="overlay-real" class="flag-overlay" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
-          <div class="flag-sheen" aria-hidden="true"></div>
-        </div>
-      </div>
-
-      <div class="arena-vs" aria-hidden="true">
-        <span>VS</span>
-      </div>
-
-      <div class="flag-card" id="card-fake">
-        <div class="flag-card-header">
-          <span class="flag-tag tag-fake">間違い探し</span>
-          <span class="flag-tag-sub">SPOT THE DIFFERENCE</span>
-        </div>
-        <div class="flag-frame" id="frame-fake" role="button" tabindex="0" aria-label="間違いのある国旗（間違いの箇所をタップしてください）">
-          <svg id="svg-fake" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
-          <svg id="overlay-fake" class="flag-overlay" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
-          <div class="flag-sheen" aria-hidden="true"></div>
+        <div class="start-bar">
+          <div class="timer-toggle-group" role="group" aria-label="制限時間設定">
+            <button id="opt-timed" class="seg-btn active" data-timed="true" type="button">15秒チャレンジ</button>
+            <button id="opt-relaxed" class="seg-btn" data-timed="false" type="button">じっくり（時間無制限）</button>
+          </div>
+          <button id="btn-start" class="primary-btn start-btn" type="button">
+            クイズを始める（全10問） →
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Discovered Differences Checklist -->
-    <section class="discoveries-panel" aria-label="見つけた間違いリスト">
-      <div class="discoveries-header">
-        <h3>見つけた間違い</h3>
-        <div class="stage-nav-inline">
-          <button id="btn-prev-stage" class="nav-arrow-btn" type="button" title="前の国旗">← 前の国旗</button>
-          <button id="btn-next-stage" class="nav-arrow-btn" type="button" title="次の国旗">次の国旗 →</button>
+    <!-- ===================================================================
+         QUIZ ARENA SCREEN
+         =================================================================== -->
+    <section id="screen-quiz" class="screen hidden">
+      <div class="quiz-hud">
+        <div class="quiz-hud-left">
+          <span id="quiz-mode-badge" class="mode-pill">おまかせミックス</span>
+          <span id="quiz-progress-text" class="progress-counter mono">Q 1 / 10</span>
+        </div>
+
+        <div class="quiz-hud-right">
+          <span id="quiz-combo" class="combo-pill hidden">🔥 2連続</span>
+          <div class="score-box">
+            <span class="score-label">スコア</span>
+            <strong id="quiz-score" class="score-val mono">0 pt</strong>
+          </div>
+          <button id="btn-quit" class="ghost-btn" type="button">やめる</button>
         </div>
       </div>
-      <ul id="discoveries-list" class="discoveries-list"></ul>
+
+      <!-- Progress & Timer Bar -->
+      <div class="bar-stack">
+        <div class="progress-track" aria-hidden="true">
+          <div id="quiz-progress-bar" class="progress-fill" style="width: 10%"></div>
+        </div>
+        <div id="timer-row" class="timer-row">
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-fill" style="width: 100%"></div>
+          </div>
+          <span id="timer-text" class="timer-text mono">15s</span>
+        </div>
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="question-card">
+        <div class="question-meta">
+          <span id="q-genre-badge" class="genre-badge">国旗 → 国名</span>
+          <span id="q-region-hint" class="region-hint">アジア</span>
+        </div>
+
+        <h2 id="q-prompt" class="question-prompt">この国旗はどの国？</h2>
+
+        <div id="q-flag-stage" class="flag-stage">
+          <div class="flag-display-frame">
+            <svg id="q-flag-svg" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="flag-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- 4 Choices Container (text or flag cards) -->
+        <div id="choices-container" class="choices-grid"></div>
+
+        <!-- Feedback & Explanation Panel -->
+        <div id="feedback-panel" class="feedback-panel hidden" aria-live="polite">
+          <div class="feedback-header">
+            <span id="feedback-status" class="feedback-status">正解！</span>
+            <span id="feedback-points" class="feedback-points mono">+120 pt</span>
+          </div>
+          <p id="feedback-explanation" class="feedback-explanation"></p>
+          <div class="feedback-footer">
+            <span class="kbd-hint">Enterキーでも次へ進めます</span>
+            <button id="btn-next" class="primary-btn" type="button">次の問題へ →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         RESULT SCREEN
+         =================================================================== -->
+    <section id="screen-result" class="screen hidden">
+      <div class="result-card">
+        <div class="result-hero">
+          <div id="result-rank" class="rank-badge rank-s">S</div>
+          <div class="result-titles">
+            <div id="result-new-record" class="new-record-pill hidden">NEW HIGH SCORE!</div>
+            <h2 id="result-headline">すばらしい！国旗マスター！</h2>
+            <p id="result-subline">おまかせミックス・全10問の結果</p>
+          </div>
+        </div>
+
+        <div class="result-metrics">
+          <div class="metric-box">
+            <span class="metric-label">最終スコア</span>
+            <strong id="res-score" class="metric-val mono">1,240 pt</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">正解数</span>
+            <strong id="res-correct" class="metric-val mono">9 / 10</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">最大コンボ</span>
+            <strong id="res-combo" class="metric-val mono">6 連続</strong>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-replay" class="primary-btn" type="button">もう一度挑戦する</button>
+          <button id="btn-back-home" class="secondary-btn" type="button">モードを選び直す</button>
+          <button id="btn-result-atlas" class="ghost-btn" type="button">国旗図鑑を見る</button>
+        </div>
+
+        <div class="review-section">
+          <h3>解答のふりかえり</h3>
+          <ul id="review-list" class="review-list"></ul>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Stage Clear / Game Over Modal -->
-  <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div id="modal-stars" class="modal-stars" aria-label="評価スター"></div>
-      <h2 id="modal-title" class="modal-title">ステージクリア！</h2>
-      <p id="modal-subtitle" class="modal-subtitle">アメリカ合衆国の間違いをすべて見つけました！</p>
-
-      <div class="modal-stats-row">
-        <div class="modal-stat">
-          <span class="modal-stat-label">クリアタイム</span>
-          <strong id="modal-time" class="modal-stat-val mono">00:18</strong>
-        </div>
-        <div class="modal-stat">
-          <span class="modal-stat-label">ミス回数</span>
-          <strong id="modal-misses" class="modal-stat-val mono">0回</strong>
-        </div>
-        <div class="modal-stat">
-          <span class="modal-stat-label">ヒント使用</span>
-          <strong id="modal-hints" class="modal-stat-val mono">0回</strong>
-        </div>
-      </div>
-
-      <div class="trivia-box">
-        <div class="trivia-title">国旗の豆知識</div>
-        <p id="modal-trivia" class="trivia-text"></p>
-      </div>
-
-      <div class="modal-actions">
-        <button id="modal-btn-next" class="primary-btn" type="button">次の国旗へ →</button>
-        <button id="modal-btn-retry" class="secondary-btn" type="button">もう一度挑戦</button>
-        <button id="modal-btn-gallery" class="ghost-btn" type="button">ステージ一覧</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Stage Gallery Modal -->
-  <div id="gallery-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
-    <div class="modal-card gallery-card">
-      <div class="gallery-header">
+  <!-- ===================================================================
+       36-COUNTRY FLAG ATLAS MODAL
+       =================================================================== -->
+  <div id="atlas-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="atlas-title">
+    <div class="modal-card atlas-card">
+      <div class="atlas-header">
         <div>
-          <h2 id="gallery-title" class="gallery-title">全18カ国 ステージ一覧</h2>
-          <p id="gallery-summary" class="gallery-summary">好きな国旗を選んで挑戦できます</p>
+          <h2 id="atlas-title" class="atlas-title">世界の国旗図鑑（全36カ国）</h2>
+          <p class="atlas-sub">国旗・首都・豆知識をいつでもチェックできます</p>
         </div>
-        <button id="btn-close-gallery" class="close-btn" type="button" aria-label="閉じる">✕</button>
+        <button id="btn-close-atlas" class="close-btn" type="button" aria-label="閉じる">✕</button>
       </div>
-      <div id="gallery-content" class="gallery-content"></div>
+
+      <div id="atlas-filters" class="atlas-filters" role="tablist" aria-label="地域フィルター"></div>
+      <div id="atlas-grid" class="atlas-grid"></div>
     </div>
   </div>
 
   <script src="js/sound.js"></script>
-  <script src="js/flags.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/countries.js"></script>
+  <script src="js/quiz.js"></script>
 </body>
 </html>
