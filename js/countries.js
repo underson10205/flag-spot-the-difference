@@ -1,6 +1,6 @@
 /**
- * World & Flag Quiz — 36 Handcrafted SVG Countries + 24 Flag & World Trivia Questions
- * Coordinate system: viewBox="0 0 300 200"
+ * World & Flag Quiz + Country Battle — Complete World Dataset
+ * 193 UN Member States + 2 UN Observers + 11 Unrecognized / Partially Recognized / Associated States = 206 States!
  */
 
 (function () {
@@ -11,756 +11,346 @@
     for (let i = 0; i < points * 2; i++) {
       const r = i % 2 === 0 ? outerR : innerR;
       const a = start + i * step;
-      pts.push(`${(cx + Math.cos(a) * r).toFixed(2)},${(cy + Math.sin(a) * r).toFixed(2)}`);
+      pts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
     }
     return pts.join(' ');
   }
 
-  function starPoly(cx, cy, outerR, innerR, fill, points = 5, rotDeg = -90, extra = '') {
-    return `<polygon points="${starPoints(cx, cy, outerR, innerR, points, rotDeg)}" fill="${fill}" ${extra}/>`;
+  function starPoly(cx, cy, outerR, innerR, fill, points = 5, rotDeg = -90) {
+    return `<polygon points="${starPoints(cx, cy, outerR, innerR, points, rotDeg)}" fill="${fill}"/>`;
   }
 
-  function renderUnionJack(x, y, w, h) {
-    const sx = w / 300;
-    const sy = h / 200;
-    const id = `uj_${Math.random().toString(36).slice(2, 8)}`;
+  // Handcrafted authentic SVG flags for non-ISO unrecognized / de facto states
+  const CUSTOM_SVGS = {
+    somaliland: `
+      <rect x="0" y="0" width="300" height="66.7" fill="#006D21"/>
+      <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
+      <rect x="0" y="133.3" width="300" height="66.7" fill="#D31C2C"/>
+      <path d="M96,35 Q122,22 150,34 T204,33 M112,44 Q150,38 188,44" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      ${starPoly(150, 100, 22, 8.5, '#000000', 5, -90)}
+    `,
+    'northern-cyprus': `
+      <rect width="300" height="200" fill="#FFFFFF"/>
+      <rect x="0" y="18" width="300" height="20" fill="#E30A17"/>
+      <rect x="0" y="162" width="300" height="20" fill="#E30A17"/>
+      <circle cx="128" cy="100" r="38" fill="#E30A17"/>
+      <circle cx="139" cy="100" r="30.5" fill="#FFFFFF"/>
+      ${starPoly(184, 100, 17, 6.8, '#E30A17', 5, -18)}
+    `,
+    abkhazia: `
+      <rect x="0" y="0" width="300" height="28.6" fill="#00993E"/>
+      <rect x="0" y="28.6" width="300" height="28.6" fill="#FFFFFF"/>
+      <rect x="0" y="57.2" width="300" height="28.6" fill="#00993E"/>
+      <rect x="0" y="85.8" width="300" height="28.6" fill="#FFFFFF"/>
+      <rect x="0" y="114.4" width="300" height="28.6" fill="#00993E"/>
+      <rect x="0" y="143" width="300" height="28.6" fill="#FFFFFF"/>
+      <rect x="0" y="171.6" width="300" height="28.6" fill="#00993E"/>
+      <rect x="0" y="0" width="128" height="85.8" fill="#C8102E"/>
+      <!-- Open white hand -->
+      <rect x="55" y="47" width="18" height="24" rx="5" fill="#FFFFFF"/>
+      <rect x="52" y="34" width="4" height="16" rx="2" fill="#FFFFFF"/>
+      <rect x="58" y="30" width="4" height="20" rx="2" fill="#FFFFFF"/>
+      <rect x="64" y="29" width="4" height="21" rx="2" fill="#FFFFFF"/>
+      <rect x="70" y="32" width="4" height="18" rx="2" fill="#FFFFFF"/>
+      <rect x="75" y="44" width="4" height="14" rx="2" fill="#FFFFFF" transform="rotate(24 75 44)"/>
+      <!-- 7 white stars in an arc -->
+      ${starPoly(28, 36, 5.5, 2.2, '#FFFFFF')}
+      ${starPoly(38, 22, 5.5, 2.2, '#FFFFFF')}
+      ${starPoly(51, 14, 5.5, 2.2, '#FFFFFF')}
+      ${starPoly(64, 11, 5.5, 2.2, '#FFFFFF')}
+      ${starPoly(77, 14, 5.5, 2.2, '#FFFFFF')}
+      ${starPoly(90, 22, 5.5, 2.2, '#FFFFFF')}
+      ${starPoly(100, 36, 5.5, 2.2, '#FFFFFF')}
+    `,
+    'south-ossetia': `
+      <rect x="0" y="0" width="300" height="66.7" fill="#FFFFFF"/>
+      <rect x="0" y="66.7" width="300" height="66.6" fill="#FF0000"/>
+      <rect x="0" y="133.3" width="300" height="66.7" fill="#FFDF00"/>
+    `,
+    transnistria: `
+      <rect x="0" y="0" width="300" height="200" fill="#DE0000"/>
+      <rect x="0" y="75" width="300" height="50" fill="#009933"/>
+      ${starPoly(44, 24, 8, 3.2, '#FFD700')}
+      <circle cx="44" cy="48" r="10" fill="none" stroke="#FFD700" stroke-width="3.2" stroke-dasharray="46 18"/>
+      <line x1="36" y1="56" x2="54" y2="38" stroke="#FFD700" stroke-width="3.2" stroke-linecap="round"/>
+    `,
+    sealand: `
+      <rect width="300" height="200" fill="#000000"/>
+      <polygon points="0,0 245,0 0,165" fill="#FFFFFF"/>
+      <polygon points="0,0 185,0 0,125" fill="#D52B1E"/>
+    `,
+  };
+
+  // Compact tuple format:
+  // [id, name, en, capital, region, iso2OrNull, featuredFlag, unrecognizedFlag, aliasesStr, customTrivia?]
+  const RAW = [
+    // ======================== アジア (ASIA) ========================
+    ['jp', '日本', 'Japan', '東京', 'アジア', 'jp', 1, 0, 'にほん,にっぽん,ジャパン', '白地は純潔、赤い丸（日章）は太陽と誠意を表しています。'],
+    ['kr', '大韓民国', 'South Korea', 'ソウル', 'アジア', 'kr', 1, 0, '韓国,かんこく', '中央の太極は陰と陽の調和、四隅の八卦は天・地・水・火を表します。'],
+    ['kp', '朝鮮民主主義人民共和国', 'North Korea', '平壌', 'アジア', 'kp', 0, 0, '北朝鮮,きたちょうせん'],
+    ['cn', '中華人民共和国', 'China', '北京', 'アジア', 'cn', 1, 0, '中国,ちゅうごく', '赤い地は革命を、大きな星は共産党、4つの小さな星は国民の団結を表します。'],
+    ['mn', 'モンゴル', 'Mongolia', 'ウランバートル', 'アジア', 'mn', 0, 0, 'もんごる'],
+    ['vn', 'ベトナム', 'Vietnam', 'ハノイ', 'アジア', 'vn', 1, 0, 'べとなむ', '赤い地に輝く金星の5つの頂点は国民各層の団結を象徴しています。'],
+    ['th', 'タイ', 'Thailand', 'バンコク', 'アジア', 'th', 1, 0, 'たい', '赤は国家、白は宗教、中央の太い青は国王を表す三色旗です。'],
+    ['ph', 'フィリピン', 'Philippines', 'マニラ', 'アジア', 'ph', 1, 0, 'ふぃりぴん', '戦時には青と赤を上下逆にして掲揚する珍しい規定があります。'],
+    ['my', 'マレーシア', 'Malaysia', 'クアラルンプール', 'アジア', 'my', 1, 0, 'まれーしあ', '14本の縞と14角の星は13の州と連邦直轄領の団結を表します。'],
+    ['sg', 'シンガポール', 'Singapore', 'シンガポール', 'アジア', 'sg', 1, 0, 'しんがぽーる', '三日月は成長する若い国を、5つの星は民主・平和・進歩・正義・平等を表します。'],
+    ['id', 'インドネシア', 'Indonesia', 'ジャカルタ', 'アジア', 'id', 1, 0, 'いんどねしあ', '赤は勇気、白は純潔。モナコ国旗と配色が同じですがやや横長です。'],
+    ['mm', 'ミャンマー', 'Myanmar', 'ネピドー', 'アジア', 'mm', 0, 0, 'みゃんまー,ビルマ'],
+    ['kh', 'カンボジア', 'Cambodia', 'プノンペン', 'アジア', 'kh', 0, 0, 'かんぼじあ', '中央に世界遺産アンコール・ワットが描かれた珍しい国旗です。'],
+    ['la', 'ラオス', 'Laos', 'ビエンチャン', 'アジア', 'la', 0, 0, 'らおす'],
+    ['bn', 'ブルネイ', 'Brunei', 'バンダルスリブガワン', 'アジア', 'bn', 0, 0, 'ぶるねい'],
+    ['tl', '東ティモール', 'Timor-Leste', 'ディリ', 'アジア', 'tl', 0, 0, 'ひがしてぃもーる'],
+    ['in', 'インド', 'India', 'ニューデリー', 'アジア', 'in', 1, 0, 'いんど', '中央の紺色の車輪（アショーカ・チャクラ）には24本のスポークがあります。'],
+    ['pk', 'パキスタン', 'Pakistan', 'イスラマバード', 'アジア', 'pk', 0, 0, 'ぱきすたん'],
+    ['bd', 'バングラデシュ', 'Bangladesh', 'ダッカ', 'アジア', 'bd', 0, 0, 'ばんぐらでしゅ', '日本の国旗と似た構成ですが、風になびいたとき中央に見えるよう丸が少し左寄りです。'],
+    ['lk', 'スリランカ', 'Sri Lanka', 'スリジャヤワルダナプラコッテ', 'アジア', 'lk', 0, 0, 'すりらんか'],
+    ['np', 'ネパール', 'Nepal', 'カトマンズ', 'アジア', 'np', 0, 0, 'ねぱーる', '世界で唯一、四角形ではない（2つの三角形を重ねた）国旗です。'],
+    ['bt', 'ブータン', 'Bhutan', 'ティンプー', 'アジア', 'bt', 0, 0, 'ぶーたん', '「雷龍の国」を意味する白いドラゴン（ドゥク）が描かれています。'],
+    ['mv', 'モルディブ', 'Maldives', 'マレ', 'アジア', 'mv', 0, 0, 'もるでぃぶ'],
+    ['af', 'アフガニスタン', 'Afghanistan', 'カブール', 'アジア', 'af', 0, 0, 'あふがにすたん'],
+    ['kz', 'カザフスタン', 'Kazakhstan', 'アスタナ', 'アジア', 'kz', 0, 0, 'かざふすたん'],
+    ['uz', 'ウズベキスタン', 'Uzbekistan', 'タシケント', 'アジア', 'uz', 0, 0, 'うずべきすたん'],
+    ['tm', 'トルクメニスタン', 'Turkmenistan', 'アシガバート', 'アジア', 'tm', 0, 0, 'とるくめにすたん'],
+    ['kg', 'キルギス', 'Kyrgyzstan', 'ビシュケク', 'アジア', 'kg', 0, 0, 'きるぎす'],
+    ['tj', 'タジキスタン', 'Tajikistan', 'ドゥシャンベ', 'アジア', 'tj', 0, 0, 'たじきすたん'],
+    ['tr', 'トルコ', 'Turkey', 'アンカラ', 'アジア', 'tr', 1, 0, 'とるこ', 'オスマン帝国時代から受け継がれる三日月と星のデザインです。'],
+    ['il', 'イスラエル', 'Israel', 'エルサレム', 'アジア', 'il', 1, 0, 'いすらえる', '上下の青い帯と中央のダビデの星が特徴です。'],
+    ['sa', 'サウジアラビア', 'Saudi Arabia', 'リヤド', 'アジア', 'sa', 0, 0, 'さうじあらびあ'],
+    ['ae', 'アラブ首長国連邦', 'United Arab Emirates', 'アブダビ', 'アジア', 'ae', 0, 0, 'UAE,ドバイ,あらぶしゅちょうこくれんぽう'],
+    ['qa', 'カタール', 'Qatar', 'ドーハ', 'アジア', 'qa', 0, 0, 'かたーる'],
+    ['kw', 'クウェート', 'Kuwait', 'クウェート市', 'アジア', 'kw', 0, 0, 'くうぇーと'],
+    ['bh', 'バーレーン', 'Bahrain', 'マナーマ', 'アジア', 'bh', 0, 0, 'ばーれーん'],
+    ['om', 'オマーン', 'Oman', 'マスカット', 'アジア', 'om', 0, 0, 'おまーん'],
+    ['ye', 'イエメン', 'Yemen', 'サナア', 'アジア', 'ye', 0, 0, 'いえめん'],
+    ['ir', 'イラン', 'Iran', 'テヘラン', 'アジア', 'ir', 0, 0, 'いらん'],
+    ['iq', 'イラク', 'Iraq', 'バグダッド', 'アジア', 'iq', 0, 0, 'いらく'],
+    ['sy', 'シリア', 'Syria', 'ダマスカス', 'アジア', 'sy', 0, 0, 'しりあ'],
+    ['jo', 'ヨルダン', 'Jordan', 'アンマン', 'アジア', 'jo', 0, 0, 'よるだん'],
+    ['lb', 'レバノン', 'Lebanon', 'ベイルート', 'アジア', 'lb', 0, 0, 'ればのん', '中央に国の象徴であるレバノン杉が描かれています。'],
+    ['cy', 'キプロス', 'Cyprus', 'ニコシア', 'アジア', 'cy', 0, 0, 'きぷろす', '白地に自国の島の地図と平和のオリーブの枝が描かれています。'],
+    ['ge', 'ジョージア', 'Georgia', 'トビリシ', 'アジア', 'ge', 0, 0, 'じょーじあ,グルジア'],
+    ['am', 'アルメニア', 'Armenia', 'エレバン', 'アジア', 'am', 0, 0, 'あるめにあ'],
+    ['az', 'アゼルバイジャン', 'Azerbaijan', 'バクー', 'アジア', 'az', 0, 0, 'あぜるばいじゃん'],
+
+    // ======================== ヨーロッパ (EUROPE) ========================
+    ['gb', 'イギリス', 'United Kingdom', 'ロンドン', 'ヨーロッパ', 'gb', 1, 0, '英国,いぎりす,えいこく', 'イングランド・スコットランド・アイルランドの3つの十字を組み合わせたユニオンジャックです。'],
+    ['fr', 'フランス', 'France', 'パリ', 'ヨーロッパ', 'fr', 1, 0, 'ふらんす,仏国', '青は自由、白は平等、赤は博愛を象徴するトリコロールです。'],
+    ['de', 'ドイツ', 'Germany', 'ベルリン', 'ヨーロッパ', 'de', 1, 0, 'どいつ,独国', '黒・赤・金の3色は19世紀の義勇軍の軍服に由来します。'],
+    ['it', 'イタリア', 'Italy', 'ローマ', 'ヨーロッパ', 'it', 1, 0, 'いたりあ,伊国', '緑は国土と希望、白はアルプスの雪、赤は情熱を表します。'],
+    ['es', 'スペイン', 'Spain', 'マドリード', 'ヨーロッパ', 'es', 1, 0, 'すぺいん', '海上で見分けやすいように選ばれた鮮やかな赤と黄色の配色がルーツです。'],
+    ['pt', 'ポルトガル', 'Portugal', 'リスボン', 'ヨーロッパ', 'pt', 0, 0, 'ぽるとがる'],
+    ['nl', 'オランダ', 'Netherlands', 'アムステルダム', 'ヨーロッパ', 'nl', 0, 0, 'おらんだ'],
+    ['be', 'ベルギー', 'Belgium', 'ブリュッセル', 'ヨーロッパ', 'be', 0, 0, 'べるぎー'],
+    ['lu', 'ルクセンブルク', 'Luxembourg', 'ルクセンブルク市', 'ヨーロッパ', 'lu', 0, 0, 'るくせんぶるく'],
+    ['ch', 'スイス', 'Switzerland', 'ベルン', 'ヨーロッパ', 'ch', 1, 0, 'すいす', 'バチカン市国と並び世界で2つしかない正方形（1:1）の国旗です。'],
+    ['at', 'オーストリア', 'Austria', 'ウィーン', 'ヨーロッパ', 'at', 0, 0, 'おーすとりあ'],
+    ['li', 'リヒテンシュタイン', 'Liechtenstein', 'ファドゥーツ', 'ヨーロッパ', 'li', 0, 0, 'りひてんしゅたいん'],
+    ['mc', 'モナコ', 'Monaco', 'モナコ', 'ヨーロッパ', 'mc', 0, 0, 'もなこ'],
+    ['sm', 'サンマリノ', 'San Marino', 'サンマリノ市', 'ヨーロッパ', 'sm', 0, 0, 'さんまりの'],
+    ['ad', 'アンドラ', 'Andorra', 'アンドラ・ラ・ベリャ', 'ヨーロッパ', 'ad', 0, 0, 'あんどら'],
+    ['mt', 'マルタ', 'Malta', 'バレッタ', 'ヨーロッパ', 'mt', 0, 0, 'まるた'],
+    ['va', 'バチカン市国', 'Vatican City', 'バチカン', 'ヨーロッパ', 'va', 0, 0, 'ばちかん,バチカン', '世界最小の独立国であり、スイスと同じく正方形（1:1）の公式国旗です。'],
+    ['ie', 'アイルランド', 'Ireland', 'ダブリン', 'ヨーロッパ', 'ie', 0, 0, 'あいるらんど'],
+    ['is', 'アイスランド', 'Iceland', 'レイキャビク', 'ヨーロッパ', 'is', 0, 0, 'あいすらんど'],
+    ['no', 'ノルウェー', 'Norway', 'オスロ', 'ヨーロッパ', 'no', 1, 0, 'のるうぇー', '北欧共通のスカンジナビア十字に自由の3色（赤・白・青）を採用しています。'],
+    ['se', 'スウェーデン', 'Sweden', 'ストックホルム', 'ヨーロッパ', 'se', 1, 0, 'すうぇーでん', '青は空と湖、黄色は王家紋章と太陽を表しています。'],
+    ['fi', 'フィンランド', 'Finland', 'ヘルシンキ', 'ヨーロッパ', 'fi', 1, 0, 'ふぃんらんど', '白は冬の雪、青い十字は数多くの湖と澄んだ空を象徴しています。'],
+    ['dk', 'デンマーク', 'Denmark', 'コペンハーゲン', 'ヨーロッパ', 'dk', 0, 0, 'でんまーく', '現存する中で世界最古の国旗（ダンネブロ）といわれています。'],
+    ['ee', 'エストニア', 'Estonia', 'タリン', 'ヨーロッパ', 'ee', 0, 0, 'えすとにあ'],
+    ['lv', 'ラトビア', 'Latvia', 'リガ', 'ヨーロッパ', 'lv', 0, 0, 'らとびあ'],
+    ['lt', 'リトアニア', 'Lithuania', 'ビリニュス', 'ヨーロッパ', 'lt', 0, 0, 'りとあにあ'],
+    ['pl', 'ポーランド', 'Poland', 'ワルシャワ', 'ヨーロッパ', 'pl', 0, 0, 'ぽーらんど'],
+    ['cz', 'チェコ', 'Czechia', 'プラハ', 'ヨーロッパ', 'cz', 0, 0, 'ちぇこ'],
+    ['sk', 'スロバキア', 'Slovakia', 'ブラチスラバ', 'ヨーロッパ', 'sk', 0, 0, 'すろばきあ'],
+    ['hu', 'ハンガリー', 'Hungary', 'ブダペスト', 'ヨーロッパ', 'hu', 0, 0, 'はんがりー'],
+    ['ro', 'ルーマニア', 'Romania', 'ブカレスト', 'ヨーロッパ', 'ro', 0, 0, 'るーまにあ'],
+    ['bg', 'ブルガリア', 'Bulgaria', 'ソフィア', 'ヨーロッパ', 'bg', 0, 0, 'ぶるがりあ'],
+    ['gr', 'ギリシャ', 'Greece', 'アテネ', 'ヨーロッパ', 'gr', 1, 0, 'ぎりしゃ', '9本の縞は独立スローガン「自由か死か」の9音節に由来するといわれます。'],
+    ['hr', 'クロアチア', 'Croatia', 'ザグレブ', 'ヨーロッパ', 'hr', 0, 0, 'くろあちあ'],
+    ['si', 'スロベニア', 'Slovenia', 'リュブリャナ', 'ヨーロッパ', 'si', 0, 0, 'すろべにあ'],
+    ['rs', 'セルビア', 'Serbia', 'ベオグラード', 'ヨーロッパ', 'rs', 0, 0, 'せるびあ'],
+    ['ba', 'ボスニア・ヘルツェゴビナ', 'Bosnia and Herzegovina', 'サラエボ', 'ヨーロッパ', 'ba', 0, 0, 'ぼすにあ'],
+    ['me', 'モンテネグロ', 'Montenegro', 'ポドゴリツァ', 'ヨーロッパ', 'me', 0, 0, 'もんてねぐろ'],
+    ['mk', '北マケドニア', 'North Macedonia', 'スコピエ', 'ヨーロッパ', 'mk', 0, 0, 'きたまけどにあ,マケドニア'],
+    ['al', 'アルバニア', 'Albania', 'ティラナ', 'ヨーロッパ', 'al', 0, 0, 'あるばにあ', '赤い地に双頭の黒いワシが描かれた印象的な国旗です。'],
+    ['md', 'モルドバ', 'Moldova', 'キシナウ', 'ヨーロッパ', 'md', 0, 0, 'もるどば'],
+    ['ua', 'ウクライナ', 'Ukraine', 'キーウ', 'ヨーロッパ', 'ua', 1, 0, 'うくらいな', '上の青は青空、下の黄色は黄金の小麦畑を象徴しています。'],
+    ['by', 'ベラルーシ', 'Belarus', 'ミンスク', 'ヨーロッパ', 'by', 0, 0, 'べらるーし'],
+    ['ru', 'ロシア', 'Russia', 'モスクワ', 'ヨーロッパ', 'ru', 1, 0, 'ろしあ,ロシア連邦', '白・青・赤の三色旗は17世紀のピョートル大帝の時代に制定されたのがルーツです。'],
+
+    // ======================== 北・中央アメリカ (NORTH & CENTRAL AMERICA) ========================
+    ['us', 'アメリカ合衆国', 'United States', 'ワシントンD.C.', '北・中央アメリカ', 'us', 1, 0, 'アメリカ,あめりか,米国,べいこく', '13本の縞は独立当時の13州、50個の星は現在の50州を表しています。'],
+    ['ca', 'カナダ', 'Canada', 'オタワ', '北・中央アメリカ', 'ca', 1, 0, 'かなだ', '中央のサトウカエデの葉には11個の頂点があります。首都はオタワです。'],
+    ['mx', 'メキシコ', 'Mexico', 'メキシコシティ', '北・中央アメリカ', 'mx', 1, 0, 'めきしこ', '中央の国章にはサボテンの上でヘビをくわえたワシが描かれています。'],
+    ['gt', 'グアテマラ', 'Guatemala', 'グアテマラシティ', '北・中央アメリカ', 'gt', 0, 0, 'ぐあてまら'],
+    ['bz', 'ベリーズ', 'Belize', 'ベルモパン', '北・中央アメリカ', 'bz', 0, 0, 'べりーず'],
+    ['hn', 'ホンジュラス', 'Honduras', 'テグシガルパ', '北・中央アメリカ', 'hn', 0, 0, 'ほんじゅらす'],
+    ['sv', 'エルサルバドル', 'El Salvador', 'サンサルバドル', '北・中央アメリカ', 'sv', 0, 0, 'えるさるばどる'],
+    ['ni', 'ニカラグア', 'Nicaragua', 'マナグア', '北・中央アメリカ', 'ni', 0, 0, 'にからぐあ'],
+    ['cr', 'コスタリカ', 'Costa Rica', 'サンホセ', '北・中央アメリカ', 'cr', 0, 0, 'こすたりか'],
+    ['pa', 'パナマ', 'Panama', 'パナマシティ', '北・中央アメリカ', 'pa', 1, 0, 'ぱなま', '青と赤は二大政党、白は平和、2つの星は清廉さと法秩序を表します。'],
+    ['cu', 'キューバ', 'Cuba', 'ハバナ', '北・中央アメリカ', 'cu', 1, 0, 'きゅーば', '3本の青い縞は3つの行政区、赤い三角形は自由と独立の勇気を表します。'],
+    ['jm', 'ジャマイカ', 'Jamaica', 'キングストン', '北・中央アメリカ', 'jm', 0, 0, 'じゃまいか', '国連加盟国の中で唯一、赤・白・青のいずれも使われていない国旗です。'],
+    ['ht', 'ハイチ', 'Haiti', 'ポルトープランス', '北・中央アメリカ', 'ht', 0, 0, 'はいち'],
+    ['do', 'ドミニカ共和国', 'Dominican Republic', 'サントドミンゴ', '北・中央アメリカ', 'do', 0, 0, 'どみにかきょうわこく'],
+    ['bs', 'バハマ', 'Bahamas', 'ナッソー', '北・中央アメリカ', 'bs', 0, 0, 'ばはま'],
+    ['bb', 'バルバドス', 'Barbados', 'ブリッジタウン', '北・中央アメリカ', 'bb', 0, 0, 'ばるばどす'],
+    ['tt', 'トリニダード・トバゴ', 'Trinidad and Tobago', 'ポートオブスペイン', '北・中央アメリカ', 'tt', 0, 0, 'とりにだーど'],
+    ['ag', 'アンティグア・バーブーダ', 'Antigua and Barbuda', 'セントジョンズ', '北・中央アメリカ', 'ag', 0, 0, 'あんてぃぐあ'],
+    ['dm', 'ドミニカ国', 'Dominica', 'ロゾー', '北・中央アメリカ', 'dm', 0, 0, 'どみにかこく', '国旗に紫色（固有種のオウムの羽）が使われている数少ない国です。'],
+    ['gd', 'グレナダ', 'Grenada', 'セントジョージズ', '北・中央アメリカ', 'gd', 0, 0, 'ぐれなだ'],
+    ['kn', 'セントクリストファー・ネービス', 'Saint Kitts and Nevis', 'バセテール', '北・中央アメリカ', 'kn', 0, 0, 'せんとくりすとふぁー'],
+    ['lc', 'セントルシア', 'Saint Lucia', 'カストリーズ', '北・中央アメリカ', 'lc', 0, 0, 'せんとるしあ'],
+    ['vc', 'セントビンセント・グレナディーン', 'Saint Vincent and the Grenadines', 'キングスタウン', '北・中央アメリカ', 'vc', 0, 0, 'せんとびんせんと'],
+
+    // ======================== 南アメリカ (SOUTH AMERICA) ========================
+    ['br', 'ブラジル', 'Brazil', 'ブラジリア', '南アメリカ', 'br', 1, 0, 'ぶらじる', '27個の星は州と連邦区を表し、帯の上の唯一の星はおとめ座のスピカです。'],
+    ['ar', 'アルゼンチン', 'Argentina', 'ブエノスアイレス', '南アメリカ', 'ar', 1, 0, 'あるぜんちん', '中央の太陽は「五月の太陽」と呼ばれ、インカ神話の太陽神がモチーフです。'],
+    ['cl', 'チリ', 'Chile', 'サンティアゴ', '南アメリカ', 'cl', 1, 0, 'ちり', '左上の白い星は「孤独の星」と呼ばれ、進歩と名誉への導きを表します。'],
+    ['co', 'コロンビア', 'Colombia', 'ボゴタ', '南アメリカ', 'co', 1, 0, 'ころんびあ', '上の黄色が旗の半分を占め、豊富な黄金と資源を表しています。'],
+    ['pe', 'ペルー', 'Peru', 'リマ', '南アメリカ', 'pe', 0, 0, 'ぺるー'],
+    ['ve', 'ベネズエラ', 'Venezuela', 'カラカス', '南アメリカ', 've', 0, 0, 'べねずえら'],
+    ['ec', 'エクアドル', 'Ecuador', 'キト', '南アメリカ', 'ec', 0, 0, 'えくあどる'],
+    ['bo', 'ボリビア', 'Bolivia', 'スクレ', '南アメリカ', 'bo', 0, 0, 'ぼりびあ'],
+    ['py', 'パラグアイ', 'Paraguay', 'アスンシオン', '南アメリカ', 'py', 0, 0, 'ぱらぐあい', '国連加盟国の中で唯一、表と裏で中央の紋章デザインが異なる国旗です。'],
+    ['uy', 'ウルグアイ', 'Uruguay', 'モンテビデオ', '南アメリカ', 'uy', 0, 0, 'うるぐあい'],
+    ['gy', 'ガイアナ', 'Guyana', 'ジョージタウン', '南アメリカ', 'gy', 0, 0, 'がいあな'],
+    ['sr', 'スリナム', 'Suriname', 'パラマリボ', '南アメリカ', 'sr', 0, 0, 'すりなむ'],
+
+    // ======================== アフリカ (AFRICA) ========================
+    ['za', '南アフリカ', 'South Africa', 'プレトリア', 'アフリカ', 'za', 1, 0, 'みなみあふりか', '中央の緑のY字は多様な歴史と民族の団結を象徴しています。'],
+    ['eg', 'エジプト', 'Egypt', 'カイロ', 'アフリカ', 'eg', 1, 0, 'えじぷと', '中央の金色の紋章は12世紀の英雄に由来する「サラディンの鷲」です。'],
+    ['ng', 'ナイジェリア', 'Nigeria', 'アブジャ', 'アフリカ', 'ng', 1, 0, 'ないじぇりあ', '緑は森林と農業資源、白は平和と統一を表しています。'],
+    ['ma', 'モロッコ', 'Morocco', 'ラバト', 'アフリカ', 'ma', 1, 0, 'もろっこ', '赤地に緑の五芒星（ソロモンの印）が描かれています。'],
+    ['dz', 'アルジェリア', 'Algeria', 'アルジェ', 'アフリカ', 'dz', 0, 0, 'あるじぇりあ'],
+    ['tn', 'チュニジア', 'Tunisia', 'チュニス', 'アフリカ', 'tn', 0, 0, 'ちゅにじあ'],
+    ['ly', 'リビア', 'Libya', 'トリポリ', 'アフリカ', 'ly', 0, 0, 'りびあ'],
+    ['sd', 'スーダン', 'Sudan', 'ハルツーム', 'アフリカ', 'sd', 0, 0, 'すーだん'],
+    ['ss', '南スーダン', 'South Sudan', 'ジュバ', 'アフリカ', 'ss', 0, 0, 'みなみすーだん', '2011年に独立した世界で最も新しい国連加盟国です。'],
+    ['et', 'エチオピア', 'Ethiopia', 'アディスアベバ', 'アフリカ', 'et', 0, 0, 'えちおぴあ'],
+    ['er', 'エリトリア', 'Eritrea', 'アスマラ', 'アフリカ', 'er', 0, 0, 'えりとりあ'],
+    ['dj', 'ジブチ', 'Djibouti', 'ジブチ市', 'アフリカ', 'dj', 0, 0, 'じぶち'],
+    ['so', 'ソマリア', 'Somalia', 'モガディシュ', 'アフリカ', 'so', 0, 0, 'そまりあ'],
+    ['ke', 'ケニア', 'Kenya', 'ナイロビ', 'アフリカ', 'ke', 0, 0, 'けにあ'],
+    ['tz', 'タンザニア', 'Tanzania', 'ドドマ', 'アフリカ', 'tz', 0, 0, 'たんざにあ'],
+    ['ug', 'ウガンダ', 'Uganda', 'カンパラ', 'アフリカ', 'ug', 0, 0, 'うがんだ'],
+    ['rw', 'ルワンダ', 'Rwanda', 'キガリ', 'アフリカ', 'rw', 0, 0, 'るわんだ'],
+    ['bi', 'ブルンジ', 'Burundi', 'ギテガ', 'アフリカ', 'bi', 0, 0, 'ぶるんじ'],
+    ['cd', 'コンゴ民主共和国', 'DR Congo', 'キンシャサ', 'アフリカ', 'cd', 0, 0, 'こんごみんしゅきょうわこく'],
+    ['cg', 'コンゴ共和国', 'Republic of the Congo', 'ブラザビル', 'アフリカ', 'cg', 0, 0, 'こんごきょうわこく'],
+    ['cm', 'カメルーン', 'Cameroon', 'ヤウンデ', 'アフリカ', 'cm', 0, 0, 'かめるーん'],
+    ['cf', '中央アフリカ', 'Central African Republic', 'バンギ', 'アフリカ', 'cf', 0, 0, 'ちゅうおうあふりか'],
+    ['td', 'チャド', 'Chad', 'ンジャメナ', 'アフリカ', 'td', 0, 0, 'ちゃど'],
+    ['ga', 'ガボン', 'Gabon', 'リーブルビル', 'アフリカ', 'ga', 0, 0, 'がぼん'],
+    ['gq', '赤道ギニア', 'Equatorial Guinea', 'マラボ', 'アフリカ', 'gq', 0, 0, 'せきどうぎにあ'],
+    ['st', 'サントメ・プリンシペ', 'Sao Tome and Principe', 'サントメ', 'アフリカ', 'st', 0, 0, 'さんとめ'],
+    ['gh', 'ガーナ', 'Ghana', 'アクラ', 'アフリカ', 'gh', 0, 0, 'がーな'],
+    ['ci', 'コートジボワール', 'Cote d\'Ivoire', 'ヤムスクロ', 'アフリカ', 'ci', 0, 0, 'こーとじぼわーる'],
+    ['sn', 'セネガル', 'Senegal', 'ダカール', 'アフリカ', 'sn', 0, 0, 'せねがる'],
+    ['ml', 'マリ', 'Mali', 'バマコ', 'アフリカ', 'ml', 0, 0, 'まり'],
+    ['ne', 'ニジェール', 'Niger', 'ニアメ', 'アフリカ', 'ne', 0, 0, 'にじぇーる'],
+    ['bf', 'ブルキナファソ', 'Burkina Faso', 'ワガドゥグー', 'アフリカ', 'bf', 0, 0, 'ぶるきなふぁそ'],
+    ['bj', 'ベナン', 'Benin', 'ポルトノボ', 'アフリカ', 'bj', 0, 0, 'べなん'],
+    ['tg', 'トーゴ', 'Togo', 'ロメ', 'アフリカ', 'tg', 0, 0, 'とーご'],
+    ['gn', 'ギニア', 'Guinea', 'コナクリ', 'アフリカ', 'gn', 0, 0, 'ぎにあ'],
+    ['gw', 'ギニアビサウ', 'Guinea-Bissau', 'ビサウ', 'アフリカ', 'gw', 0, 0, 'ぎにあびさう'],
+    ['sl', 'シエラレオネ', 'Sierra Leone', 'フリータウン', 'アフリカ', 'sl', 0, 0, 'しえられおね'],
+    ['lr', 'リベリア', 'Liberia', 'モンロビア', 'アフリカ', 'lr', 0, 0, 'りべりあ'],
+    ['gm', 'ガンビア', 'Gambia', 'バンジュール', 'アフリカ', 'gm', 0, 0, 'がんびあ'],
+    ['mr', 'モーリタニア', 'Mauritania', 'ヌアクショット', 'アフリカ', 'mr', 0, 0, 'もーりたにあ'],
+    ['cv', 'カーボベルデ', 'Cabo Verde', 'プライア', 'アフリカ', 'cv', 0, 0, 'かーぼべるで'],
+    ['ao', 'アンゴラ', 'Angola', 'ルアンダ', 'アフリカ', 'ao', 0, 0, 'あんごら'],
+    ['zm', 'ザンビア', 'Zambia', 'ルサカ', 'アフリカ', 'zm', 0, 0, 'ざんびあ'],
+    ['zw', 'ジンバブエ', 'Zimbabwe', 'ハラレ', 'アフリカ', 'zw', 0, 0, 'じんばぶえ'],
+    ['mw', 'マラウイ', 'Malawi', 'リロングウェ', 'アフリカ', 'mw', 0, 0, 'まらうい'],
+    ['mz', 'モザンビーク', 'Mozambique', 'マプト', 'アフリカ', 'mz', 0, 0, 'もざんびーく'],
+    ['na', 'ナミビア', 'Namibia', 'ウィントフック', 'アフリカ', 'na', 0, 0, 'なみびあ'],
+    ['bw', 'ボツワナ', 'Botswana', 'ハボローネ', 'アフリカ', 'bw', 0, 0, 'ぼつわな'],
+    ['ls', 'レソト', 'Lesotho', 'マセル', 'アフリカ', 'ls', 0, 0, 'れそと'],
+    ['sz', 'エスワティニ', 'Eswatini', 'ムババーネ', 'アフリカ', 'sz', 0, 0, 'えすわてぃに,スワジランド'],
+    ['mg', 'マダガスカル', 'Madagascar', 'アンタナナリボ', 'アフリカ', 'mg', 0, 0, 'まだがすかる'],
+    ['mu', 'モーリシャス', 'Mauritius', 'ポートルイス', 'アフリカ', 'mu', 0, 0, 'もーりしゃす'],
+    ['sc', 'セーシェル', 'Seychelles', 'ビクトリア', 'アフリカ', 'sc', 0, 0, 'せーしぇる', '5色の放射状の帯が未来へ進む躍動感を表す人気のデザインです。'],
+    ['km', 'コモロ', 'Comoros', 'モロニ', 'アフリカ', 'km', 0, 0, 'こもろ'],
+
+    // ======================== オセアニア (OCEANIA) ========================
+    ['au', 'オーストラリア', 'Australia', 'キャンベラ', 'オセアニア', 'au', 1, 0, 'おーすとらりあ,豪州', '左下に大きな七芒星、右側に南十字星が描かれています。首都はキャンベラです。'],
+    ['nz', 'ニュージーランド', 'New Zealand', 'ウェリントン', 'オセアニア', 'nz', 1, 0, 'にゅーじーらんど', '白い縁取りのある4つの赤い星が特徴です。'],
+    ['pg', 'パプアニューギニア', 'Papua New Guinea', 'ポートモレスビー', 'オセアニア', 'pg', 0, 0, 'ぱぷあにゅーぎにあ'],
+    ['fj', 'フィジー', 'Fiji', 'スバ', 'オセアニア', 'fj', 0, 0, 'ふぃじー'],
+    ['sb', 'ソロモン諸島', 'Solomon Islands', 'ホニアラ', 'オセアニア', 'sb', 0, 0, 'そろもんしょとう'],
+    ['vu', 'バヌアツ', 'Vanuatu', 'ポートビラ', 'オセアニア', 'vu', 0, 0, 'ばぬあつ'],
+    ['ws', 'サモア', 'Samoa', 'アピア', 'オセアニア', 'ws', 0, 0, 'さもあ'],
+    ['to', 'トンガ', 'Tonga', 'ヌクアロファ', 'オセアニア', 'to', 0, 0, 'とんが'],
+    ['ki', 'キリバス', 'Kiribati', 'タラワ', 'オセアニア', 'ki', 0, 0, 'きりばす'],
+    ['fm', 'ミクロネシア連邦', 'Micronesia', 'パリキール', 'オセアニア', 'fm', 0, 0, 'みくろねしあ'],
+    ['mh', 'マーシャル諸島', 'Marshall Islands', 'マジュロ', 'オセアニア', 'mh', 0, 0, 'まーしゃるしょとう'],
+    ['pw', 'パラオ', 'Palau', 'ンゲルルムッド', 'オセアニア', 'pw', 0, 0, 'ぱらお', '青い海と黄金の満月を描いた国旗で、日本の日の丸への敬意も込められています。'],
+    ['nr', 'ナウル', 'Nauru', 'ヤレン', 'オセアニア', 'nr', 0, 0, 'なうる'],
+    ['tv', 'ツバル', 'Tuvalu', 'フナフティ', 'オセアニア', 'tv', 0, 0, 'つばる'],
+
+    // ======================== 未承認・一部承認国家 (UNRECOGNIZED / PARTIALLY RECOGNIZED) ========================
+    ['tw', '台湾（中華民国）', 'Taiwan', '台北', '未承認・一部承認', 'tw', 1, 1, '台湾,たいわん,中華民国,ちゅうかみんこく', '「青天白日満地紅旗」と呼ばれ、12本の光芒は1年の12カ月と12時間を表します。'],
+    ['ps', 'パレスチナ', 'Palestine', '東エルサレム', '未承認・一部承認', 'ps', 0, 1, 'ぱれすちな', '国連オブザーバー国家。汎アラブ色の黒・白・緑・赤で構成されています。'],
+    ['xk', 'コソボ', 'Kosovo', 'プリシュティナ', '未承認・一部承認', 'xk', 0, 1, 'こそぼ', '2008年に独立を宣言。青地に国土の地図と主要6民族を表す6つの星が描かれています。'],
+    ['eh', '西サハラ', 'Western Sahara', 'ティファリティ', '未承認・一部承認', 'eh', 0, 1, 'にしさはら,サハラ・アラブ民主共和国', 'サハラ・アラブ民主共和国としてアフリカ連合に加盟していますが、領有権をめぐり国際的議論が続きます。'],
+    ['somaliland', 'ソマリランド', 'Somaliland', 'ハルゲイサ', '未承認・一部承認', null, 0, 1, 'そまりらんど', '1991年にソマリアから独立を宣言。独自の政府・通貨・議会を持つ事実上の独立国家です。'],
+    ['northern-cyprus', '北キプロス', 'Northern Cyprus', 'レフコシャ', '未承認・一部承認', null, 0, 1, 'きたきぷろす,北キプロス・トルコ共和国', 'キプロス島北部に1983年に成立。トルコが国家承認しています。'],
+    ['abkhazia', 'アブハジア', 'Abkhazia', 'スフミ', '未承認・一部承認', null, 0, 1, 'あぶはじあ', '黒海東岸に位置し、国旗の開いた白い手は「友には歓迎を、敵には拒絶を」を意味します。'],
+    ['south-ossetia', '南オセチア', 'South Ossetia', 'ツヒンヴァリ', '未承認・一部承認', null, 0, 1, 'みなみおせちあ', 'コーカサス地方に位置する事実上の独立地域。白は純潔、赤は勇気、黄は繁栄を表します。'],
+    ['transnistria', '沿ドニエストル', 'Transnistria', 'ティラスポリ', '未承認・一部承認', null, 0, 1, 'えんどにえすとる,トランスニストリア', 'モルドバ東部のドニエストル川沿いに位置し、旧ソ連時代の意匠を色濃く残す国旗を使っています。'],
+    ['ck', 'クック諸島', 'Cook Islands', 'アバルア', '未承認・一部承認', 'ck', 0, 1, 'くっくしょとう', 'ニュージーランドと自由連合関係にあり、日本も国家承認している南太平洋の島国です。'],
+    ['nu', 'ニウエ', 'Niue', 'アロフィ', '未承認・一部承認', 'nu', 0, 1, 'にうえ', '人口約1,600人の南太平洋の島国で、日本は2015年に国家承認しました。'],
+    ['sealand', 'シーランド公国', 'Sealand', 'シーランド', '未承認・一部承認', null, 0, 1, 'しーらんど,シーランド', 'イギリス沖の海上要塞跡に1967年に独立宣言された、世界で最も有名なミクロネーション（自称国家）です。'],
+  ];
+
+  function buildFallbackSvg(name) {
+    const ch = (name || '?').slice(0, 1);
     return `
-      <defs>
-        <clipPath id="${id}"><rect x="0" y="0" width="300" height="200"/></clipPath>
-      </defs>
-      <g transform="translate(${x},${y}) scale(${sx},${sy})" clip-path="url(#${id})">
-        <rect width="300" height="200" fill="#012169"/>
-        <path d="M0,0 L300,200 M300,0 L0,200" stroke="#FFFFFF" stroke-width="40"/>
-        <polygon points="0,0 150,100 150,86 21,0" fill="#C8102E"/>
-        <polygon points="300,0 150,100 171,100 300,14" fill="#C8102E"/>
-        <polygon points="0,200 150,100 129,100 0,186" fill="#C8102E"/>
-        <polygon points="300,200 150,100 150,114 279,200" fill="#C8102E"/>
-        <rect x="116.7" y="0" width="66.6" height="200" fill="#FFFFFF"/>
-        <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
-        <rect x="130" y="0" width="40" height="200" fill="#C8102E"/>
-        <rect x="0" y="80" width="300" height="40" fill="#C8102E"/>
-      </g>
+      <svg class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#1E293B"/>
+        <circle cx="150" cy="100" r="48" fill="#3B82F6"/>
+        <text x="150" y="104" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-size="38" font-weight="800" font-family="Noto Sans JP, sans-serif">${ch}</text>
+      </svg>
     `;
   }
 
-  function renderTrigram(cx, cy, angleDeg, bars, color = '#111111') {
-    const barW = 46;
-    const barH = 7;
-    const gap = 4.5;
-    const splitGap = 5.5;
-    let out = `<g transform="translate(${cx},${cy}) rotate(${angleDeg})">`;
-    bars.forEach((solid, idx) => {
-      const y = (idx - 1) * (barH + gap) - barH / 2;
-      if (solid) {
-        out += `<rect x="${-barW / 2}" y="${y}" width="${barW}" height="${barH}" fill="${color}"/>`;
-      } else {
-        const half = (barW - splitGap) / 2;
-        out += `<rect x="${-barW / 2}" y="${y}" width="${half}" height="${barH}" fill="${color}"/>`;
-        out += `<rect x="${splitGap / 2}" y="${y}" width="${half}" height="${barH}" fill="${color}"/>`;
-      }
-    });
-    out += `</g>`;
-    return out;
+  function renderFlagVisual(country) {
+    if (CUSTOM_SVGS[country.id]) {
+      return `<svg class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${CUSTOM_SVGS[country.id]}</svg>`;
+    }
+    if (country.iso2) {
+      return `<img class="flag-img" src="https://flagcdn.com/w320/${country.iso2}.png" alt="${country.name}の国旗" loading="lazy" decoding="async" />`;
+    }
+    return buildFallbackSvg(country.name);
   }
 
-  const COUNTRIES = [
-    // ======================== ASIA ========================
-    {
-      id: 'jp',
-      name: '日本',
-      en: 'Japan',
-      capital: '東京',
-      region: 'アジア',
-      trivia: '白地は「神聖・純潔」、中央の赤い丸（日章）は「太陽・誠意・情熱」を表しています。1999年に国旗及び国歌に関する法律で正式に規定されました。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#FFFFFF"/>
-          <circle cx="150" cy="100" r="60" fill="#BC002D"/>
-        `;
-      },
-    },
-    {
-      id: 'kr',
-      name: '大韓民国',
-      en: 'South Korea',
-      capital: 'ソウル',
-      region: 'アジア',
-      trivia: '中央の「太極」は陰（青）と陽（赤）の調和を表し、四隅の八卦は天・地・水・火の自然の摂理を象徴しています。',
-      render() {
-        let svg = `<rect width="300" height="200" fill="#FFFFFF"/>`;
-        svg += `
-          <g transform="translate(150,100) rotate(33.7)">
-            <circle r="48" fill="#CD2E3A"/>
-            <path d="M-48,0 A48,48 0 0,0 48,0 A24,24 0 0,0 0,0 A24,24 0 0,1 -48,0 Z" fill="#0047A0"/>
-            <circle cx="-24" cy="0" r="24" fill="#CD2E3A"/>
-            <circle cx="24" cy="0" r="24" fill="#0047A0"/>
-          </g>
-        `;
-        svg += renderTrigram(66, 47, -56.3, [true, true, true]);
-        svg += renderTrigram(66, 153, 56.3, [true, false, true]);
-        svg += renderTrigram(234, 47, 56.3, [false, true, false]);
-        svg += renderTrigram(234, 153, -56.3, [false, false, false]);
-        return svg;
-      },
-    },
-    {
-      id: 'in',
-      name: 'インド',
-      en: 'India',
-      capital: 'ニューデリー',
-      region: 'アジア',
-      trivia: '中央の紺色の車輪は「アショーカ・チャクラ（法輪）」と呼ばれ、1日の24時間を表す24本のスポークが描かれています。',
-      render() {
-        let spokes = '';
-        for (let i = 0; i < 24; i++) {
-          const a = (i * 2 * Math.PI) / 24;
-          spokes += `<line x1="150" y1="100" x2="${(150 + Math.cos(a) * 24).toFixed(2)}" y2="${(100 + Math.sin(a) * 24).toFixed(2)}" stroke="#000080" stroke-width="1.1"/>`;
-        }
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#FF9933"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#138808"/>
-          <circle cx="150" cy="100" r="25" fill="none" stroke="#000080" stroke-width="2.6"/>
-          <circle cx="150" cy="100" r="4" fill="#000080"/>
-          ${spokes}
-        `;
-      },
-    },
-    {
-      id: 'ph',
-      name: 'フィリピン',
-      en: 'Philippines',
-      capital: 'マニラ',
-      region: 'アジア',
-      trivia: '太陽の8本の光線は独立運動を先導した8州、3つの星は3つの主要地域を表します。戦時には青と赤を上下逆にして掲揚する珍しい規定があります。',
-      render() {
-        let rays = '';
-        for (let i = 0; i < 8; i++) {
-          rays += `
-            <g transform="translate(52,100) rotate(${i * 45})">
-              <polygon points="0,-32 3.5,-14 -3.5,-14" fill="#FCD116"/>
-              <polygon points="4.5,-27 6,-15 2.5,-15" fill="#FCD116"/>
-              <polygon points="-4.5,-27 -2.5,-15 -6,-15" fill="#FCD116"/>
-            </g>
-          `;
-        }
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#0038A8"/>
-          <rect x="0" y="100" width="300" height="100" fill="#CE1126"/>
-          <polygon points="0,0 138,100 0,200" fill="#FFFFFF"/>
-          ${rays}
-          <circle cx="52" cy="100" r="15" fill="#FCD116"/>
-          ${starPoly(24, 32, 9.5, 4, '#FCD116', 5, -90)}
-          ${starPoly(24, 168, 9.5, 4, '#FCD116', 5, -90)}
-          ${starPoly(112, 100, 9.5, 4, '#FCD116', 5, -90)}
-        `;
-      },
-    },
-    {
-      id: 'my',
-      name: 'マレーシア',
-      en: 'Malaysia',
-      capital: 'クアラルンプール',
-      region: 'アジア',
-      trivia: '14本の赤白の縞と14角の星は13の州と連邦直轄領の団結を表し、「栄光の縞（ジャルール・グミラン）」の愛称があります。',
-      render() {
-        const sh = 200 / 14;
-        let svg = '';
-        for (let i = 0; i < 14; i++) {
-          svg += `<rect x="0" y="${(i * sh).toFixed(2)}" width="300" height="${(sh + 0.4).toFixed(2)}" fill="${i % 2 === 0 ? '#CC0001' : '#FFFFFF'}"/>`;
-        }
-        svg += `<rect x="0" y="0" width="150" height="${(sh * 8).toFixed(2)}" fill="#010066"/>`;
-        svg += `<circle cx="56" cy="57" r="32" fill="#FFCC00"/>`;
-        svg += `<circle cx="65" cy="57" r="27" fill="#010066"/>`;
-        svg += starPoly(106, 57, 23, 10, '#FFCC00', 14, -90);
-        return svg;
-      },
-    },
-    {
-      id: 'tr',
-      name: 'トルコ',
-      en: 'Turkey',
-      capital: 'アンカラ',
-      region: 'アジア',
-      trivia: '赤い地に白い三日月と星が描かれたデザインはオスマン帝国時代から受け継がれ、「赤い旗（アル・バイラク）」と呼ばれています。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#E30A17"/>
-          <circle cx="118" cy="100" r="50" fill="#FFFFFF"/>
-          <circle cx="131" cy="100" r="40" fill="#E30A17"/>
-          ${starPoly(192, 100, 24, 9.5, '#FFFFFF', 5, -18)}
-        `;
-      },
-    },
-    {
-      id: 'il',
-      name: 'イスラエル',
-      en: 'Israel',
-      capital: 'エルサレム',
-      region: 'アジア',
-      trivia: '上下の青い帯はユダヤ教の祈祷用ショール「タリート」に由来し、中央には「ダビデの星」が配されています。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#FFFFFF"/>
-          <rect x="0" y="16" width="300" height="24" fill="#0038B8"/>
-          <rect x="0" y="160" width="300" height="24" fill="#0038B8"/>
-          <polygon points="150,62 182,118 118,118" fill="none" stroke="#0038B8" stroke-width="6.5"/>
-          <polygon points="150,138 182,82 118,82" fill="none" stroke="#0038B8" stroke-width="6.5"/>
-        `;
-      },
-    },
-    {
-      id: 'vn',
-      name: 'ベトナム',
-      en: 'Vietnam',
-      capital: 'ハノイ',
-      region: 'アジア',
-      trivia: '赤い地は革命と独立のために流された血を、中央の金星は国民の団結（労働者・農民・知識人・青年・軍人の5つの頂点）を表します。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#DA251D"/>
-          ${starPoly(150, 100, 56, 21.5, '#FFFF00', 5, -90)}
-        `;
-      },
-    },
-    {
-      id: 'th',
-      name: 'タイ',
-      en: 'Thailand',
-      capital: 'バンコク',
-      region: 'アジア',
-      trivia: '赤は「国家と国民」、白は「宗教（仏教）」、中央の太い青は「国王」を表しており、「三色旗（トン・トライロング）」と呼ばれます。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="33.3" fill="#A51931"/>
-          <rect x="0" y="33.3" width="300" height="33.3" fill="#F4F5F8"/>
-          <rect x="0" y="66.6" width="300" height="66.8" fill="#2D2A4A"/>
-          <rect x="0" y="133.4" width="300" height="33.3" fill="#F4F5F8"/>
-          <rect x="0" y="166.7" width="300" height="33.3" fill="#A51931"/>
-        `;
-      },
-    },
-    {
-      id: 'id',
-      name: 'インドネシア',
-      en: 'Indonesia',
-      capital: 'ジャカルタ',
-      region: 'アジア',
-      trivia: '赤は「勇気と情熱」、白は「純潔と真実」を表します。モナコ公国の国旗とほぼ同じ配色ですが、インドネシアの方がやや横長（2:3）です。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#CE1126"/>
-          <rect x="0" y="100" width="300" height="100" fill="#FFFFFF"/>
-        `;
-      },
-    },
+  const COUNTRIES = RAW.map((row) => {
+    const [id, name, en, capital, region, iso2, featured, unrecognized, aliasesStr, customTrivia] = row;
+    const aliases = aliasesStr ? aliasesStr.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    const defaultTrivia = unrecognized
+      ? `${name}（${en}）は国際的な承認が限定的または事実上の独立状態にある地域・国家で、中心都市は${capital}です。`
+      : `${region}に位置する${name}（${en}）。首都は${capital}です。`;
 
-    // ======================== EUROPE ========================
-    {
-      id: 'uk',
-      name: 'イギリス',
-      en: 'United Kingdom',
-      capital: 'ロンドン',
-      region: 'ヨーロッパ',
-      trivia: 'イングランド（聖ジョージ）、スコットランド（聖アンドリュー）、アイルランド（聖パトリック）の3つの十字を重ね合わせた「ユニオンジャック」です。',
-      render() {
-        return renderUnionJack(0, 0, 300, 200);
-      },
-    },
-    {
-      id: 'fr',
-      name: 'フランス',
-      en: 'France',
-      capital: 'パリ',
-      region: 'ヨーロッパ',
-      trivia: '「トリコロール（三色旗）」として知られ、青は「自由」、白は「平等」、赤は「博愛」を象徴すると広く語られています。',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#002395"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/>
-          <rect x="200" y="0" width="100" height="200" fill="#ED2939"/>
-        `;
-      },
-    },
-    {
-      id: 'de',
-      name: 'ドイツ',
-      en: 'Germany',
-      capital: 'ベルリン',
-      region: 'ヨーロッパ',
-      trivia: '黒・赤・金の3色は19世紀のナポレオン戦争で戦った義勇軍の軍服（黒い服・赤い襟・金のボタン）に由来するとされています。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#000000"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#DD0000"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#FFCE00"/>
-        `;
-      },
-    },
-    {
-      id: 'it',
-      name: 'イタリア',
-      en: 'Italy',
-      capital: 'ローマ',
-      region: 'ヨーロッパ',
-      trivia: 'フランスの三色旗に影響を受けて誕生し、緑は「国土・希望」、白は「アルプスの雪・正義」、赤は「愛国心・情熱」を表します。',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#009246"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/>
-          <rect x="200" y="0" width="100" height="200" fill="#CE2B37"/>
-        `;
-      },
-    },
-    {
-      id: 'es',
-      name: 'スペイン',
-      en: 'Spain',
-      capital: 'マドリード',
-      region: 'ヨーロッパ',
-      trivia: '上下の赤と中央の広い黄色の配色は、海上で他国の船と見分けやすいように18世紀に選ばれた海軍旗がルーツです。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="50" fill="#AA151B"/>
-          <rect x="0" y="50" width="300" height="100" fill="#F1BF00"/>
-          <rect x="0" y="150" width="300" height="50" fill="#AA151B"/>
-          <!-- Simplified Coat of Arms -->
-          <g transform="translate(88,100)">
-            <rect x="-15" y="-20" width="30" height="36" rx="4" fill="#AA151B" stroke="#7C2D12" stroke-width="1.5"/>
-            <rect x="-15" y="-20" width="15" height="18" fill="#AA151B"/>
-            <rect x="0" y="-20" width="15" height="18" fill="#F8FAFC"/>
-            <rect x="-15" y="-2" width="15" height="18" fill="#F1BF00"/>
-            <rect x="0" y="-2" width="15" height="18" fill="#AA151B"/>
-            <circle cx="0" cy="-2" r="5.5" fill="#1D4ED8" stroke="#F1BF00" stroke-width="1"/>
-            <path d="M-12,-24 L-8,-31 L0,-27 L8,-31 L12,-24 Z" fill="#F1BF00" stroke="#7C2D12" stroke-width="1.2"/>
-            <rect x="-24" y="-18" width="5" height="34" fill="#E2E8F0" stroke="#64748B" stroke-width="0.8"/>
-            <rect x="19" y="-18" width="5" height="34" fill="#E2E8F0" stroke="#64748B" stroke-width="0.8"/>
-          </g>
-        `;
-      },
-    },
-    {
-      id: 'gr',
-      name: 'ギリシャ',
-      en: 'Greece',
-      capital: 'アテネ',
-      region: 'ヨーロッパ',
-      trivia: '9本の縞はギリシャ独立戦争のスローガン「自由か死か（Ελευθερία ή Θάνατος）」の9音節に由来するといわれています。',
-      render() {
-        const sh = 200 / 9;
-        let svg = '';
-        for (let i = 0; i < 9; i++) {
-          svg += `<rect x="0" y="${(i * sh).toFixed(2)}" width="300" height="${(sh + 0.4).toFixed(2)}" fill="${i % 2 === 0 ? '#0D5EAF' : '#FFFFFF'}"/>`;
-        }
-        const cw = sh * 5;
-        svg += `<rect x="0" y="0" width="${cw.toFixed(2)}" height="${cw.toFixed(2)}" fill="#0D5EAF"/>`;
-        svg += `<rect x="0" y="${(sh * 2).toFixed(2)}" width="${cw.toFixed(2)}" height="${sh.toFixed(2)}" fill="#FFFFFF"/>`;
-        svg += `<rect x="${(sh * 2).toFixed(2)}" y="0" width="${sh.toFixed(2)}" height="${cw.toFixed(2)}" fill="#FFFFFF"/>`;
-        return svg;
-      },
-    },
-    {
-      id: 'no',
-      name: 'ノルウェー',
-      en: 'Norway',
-      capital: 'オスロ',
-      region: 'ヨーロッパ',
-      trivia: '北欧諸国共通の「スカンジナビア十字」を採用し、赤・白・青の3色は自由の象徴としてフランス革命の三色旗から着想を得ています。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#BA0C2F"/>
-          <rect x="80" y="0" width="44" height="200" fill="#FFFFFF"/>
-          <rect x="0" y="78" width="300" height="44" fill="#FFFFFF"/>
-          <rect x="91" y="0" width="22" height="200" fill="#00205B"/>
-          <rect x="0" y="89" width="300" height="22" fill="#00205B"/>
-        `;
-      },
-    },
-    {
-      id: 'se',
-      name: 'スウェーデン',
-      en: 'Sweden',
-      capital: 'ストックホルム',
-      region: 'ヨーロッパ',
-      trivia: '青と黄色の配色は、14世紀の王家紋章「3つの王冠（トレ・クローノル）」に由来します。青は空と湖、黄色は太陽と寛大さを表します。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#006AA7"/>
-          <rect x="88" y="0" width="34" height="200" fill="#FECC02"/>
-          <rect x="0" y="83" width="300" height="34" fill="#FECC02"/>
-        `;
-      },
-    },
-    {
-      id: 'ch',
-      name: 'スイス',
-      en: 'Switzerland',
-      capital: 'ベルン',
-      region: 'ヨーロッパ',
-      trivia: 'バチカン市国と並び、世界で2つしかない「正方形（1:1）」の公式国旗です。赤十字社のマークはスイス国旗の色を反転させて作られました。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#D52B1E"/>
-          <rect x="131" y="42" width="38" height="116" fill="#FFFFFF"/>
-          <rect x="92" y="81" width="116" height="38" fill="#FFFFFF"/>
-        `;
-      },
-    },
-    {
-      id: 'fi',
-      name: 'フィンランド',
-      en: 'Finland',
-      capital: 'ヘルシンキ',
-      region: 'ヨーロッパ',
-      trivia: '白は冬の「雪」、青い十字は国土に広がる数多くの「湖と澄んだ空」を象徴しており、「青い十字の旗（シニリスティリップ）」と呼ばれます。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#FFFFFF"/>
-          <rect x="82" y="0" width="44" height="200" fill="#003580"/>
-          <rect x="0" y="78" width="300" height="44" fill="#003580"/>
-        `;
-      },
-    },
-    {
-      id: 'ua',
-      name: 'ウクライナ',
-      en: 'Ukraine',
-      capital: 'キーウ',
-      region: 'ヨーロッパ',
-      trivia: '上の青は「広大な青空」、下の黄色は「ヨーロッパの穀倉地帯と呼ばれる黄金の小麦畑」を象徴しています。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#0057B7"/>
-          <rect x="0" y="100" width="300" height="100" fill="#FFD700"/>
-        `;
-      },
-    },
-
-    // ======================== NORTH & CENTRAL AMERICA ========================
-    {
-      id: 'usa',
-      name: 'アメリカ合衆国',
-      en: 'United States',
-      capital: 'ワシントンD.C.',
-      region: '北・中央アメリカ',
-      trivia: '13本の赤白の縞は独立当時の13州を、50個の星は現在の50州を表しています。州が増えるたびに星の数も更新されてきました。',
-      render() {
-        let svg = '';
-        const stripeH = 200 / 13;
-        for (let i = 0; i < 13; i++) {
-          svg += `<rect x="0" y="${(i * stripeH).toFixed(2)}" width="300" height="${(stripeH + 0.4).toFixed(2)}" fill="${i % 2 === 0 ? '#B22234' : '#FFFFFF'}"/>`;
-        }
-        const cw = 120;
-        const ch = stripeH * 7;
-        svg += `<rect x="0" y="0" width="${cw}" height="${ch.toFixed(2)}" fill="#3C3B6E"/>`;
-        for (let row = 0; row < 9; row++) {
-          const cols = row % 2 === 0 ? 6 : 5;
-          const y = ((row + 1) * ch) / 10;
-          for (let col = 0; col < cols; col++) {
-            const x = row % 2 === 0 ? ((col * 2 + 1) * cw) / 12 : ((col * 2 + 2) * cw) / 12;
-            svg += starPoly(x, y, 4.4, 1.8, '#FFFFFF', 5, -90);
-          }
-        }
-        return svg;
-      },
-    },
-    {
-      id: 'ca',
-      name: 'カナダ',
-      en: 'Canada',
-      capital: 'オタワ',
-      region: '北・中央アメリカ',
-      trivia: '中央のサトウカエデの葉は11個の頂点を持っています。左右の赤は太平洋と大西洋、中央の白は広大な雪原を表しています。',
-      render() {
-        const leaf = 'M150,35 L161,62 L173,58 L167,92 L185,78 L187,89 L204,87 L198,105 L205,110 L177,131 L181,141 L153,137 L154,170 L146,170 L147,137 L119,141 L123,131 L95,110 L102,105 L96,87 L113,89 L115,78 L133,92 L127,58 L139,62 Z';
-        return `
-          <rect width="300" height="200" fill="#FFFFFF"/>
-          <rect x="0" y="0" width="75" height="200" fill="#D80621"/>
-          <rect x="225" y="0" width="75" height="200" fill="#D80621"/>
-          <path d="${leaf}" fill="#D80621"/>
-        `;
-      },
-    },
-    {
-      id: 'mx',
-      name: 'メキシコ',
-      en: 'Mexico',
-      capital: 'メキシコシティ',
-      region: '北・中央アメリカ',
-      trivia: '中央の国章には、アステカ帝国の建国伝説「サボテンの上でヘビをくわえたワシを見た場所に都を建てよ」が描かれています。',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#006847"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/>
-          <rect x="200" y="0" width="100" height="200" fill="#CE1126"/>
-          <!-- Simplified Eagle & Wreath -->
-          <g transform="translate(150,102)">
-            <path d="M-24,10 A26,26 0 0,0 24,10" fill="none" stroke="#15803D" stroke-width="5" stroke-linecap="round"/>
-            <ellipse cx="0" cy="-2" rx="14" ry="18" fill="#78350F"/>
-            <path d="M-18,-10 Q0,-26 18,-10 L12,4 L-12,4 Z" fill="#92400E"/>
-            <circle cx="-3" cy="-16" r="5" fill="#78350F"/>
-            <polygon points="-8,-16 -14,-14 -8,-12" fill="#F59E0B"/>
-            <path d="M-14,-13 Q-19,-5 -13,2" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round"/>
-            <ellipse cx="0" cy="18" rx="9" ry="5" fill="#16A34A"/>
-          </g>
-        `;
-      },
-    },
-    {
-      id: 'pa',
-      name: 'パナマ',
-      en: 'Panama',
-      capital: 'パナマシティ',
-      region: '北・中央アメリカ',
-      trivia: '青と赤は国内の二大政党を、白は平和を象徴しています。2つの星はそれぞれ清廉さと法と秩序を表します。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#FFFFFF"/>
-          <rect x="150" y="0" width="150" height="100" fill="#D21034"/>
-          <rect x="0" y="100" width="150" height="100" fill="#005293"/>
-          ${starPoly(75, 50, 24, 9.5, '#005293', 5, -90)}
-          ${starPoly(225, 150, 24, 9.5, '#D21034', 5, -90)}
-        `;
-      },
-    },
-    {
-      id: 'cu',
-      name: 'キューバ',
-      en: 'Cuba',
-      capital: 'ハバナ',
-      region: '北・中央アメリカ',
-      trivia: '3本の青い縞は当時の3つの行政区を、赤い三角形は自由・平等・博愛と独立のための勇気を表しています。',
-      render() {
-        let svg = '';
-        for (let i = 0; i < 5; i++) {
-          svg += `<rect x="0" y="${i * 40}" width="300" height="40.4" fill="${i % 2 === 0 ? '#002A8F' : '#FFFFFF'}"/>`;
-        }
-        svg += `<polygon points="0,0 128,100 0,200" fill="#CF142B"/>`;
-        svg += starPoly(44, 100, 24, 9.5, '#FFFFFF', 5, -90);
-        return svg;
-      },
-    },
-
-    // ======================== SOUTH AMERICA ========================
-    {
-      id: 'br',
-      name: 'ブラジル',
-      en: 'Brazil',
-      capital: 'ブラジリア',
-      region: '南アメリカ',
-      trivia: '青い天球儀の27個の星はブラジルの州と連邦区を表し、帯の上にある唯一の星は「おとめ座のスピカ」です。首都はリオではなく計画都市ブラジリアです。',
-      render() {
-        const clipId = `br_${Math.random().toString(36).slice(2, 7)}`;
-        const stars = [
-          [130, 118, 2.8], [142, 126, 3.0], [150, 112, 3.0], [150, 134, 3.2],
-          [158, 122, 2.6], [122, 108, 2.5], [174, 126, 2.8], [182, 118, 2.4],
-          [138, 140, 2.3], [164, 136, 2.5], [116, 124, 2.4], [150, 145, 2.2],
-        ];
-        return `
-          <defs><clipPath id="${clipId}"><circle cx="150" cy="100" r="50"/></clipPath></defs>
-          <rect width="300" height="200" fill="#009C3B"/>
-          <polygon points="150,24 268,100 150,176 32,100" fill="#FFDF00"/>
-          <circle cx="150" cy="100" r="50" fill="#002776"/>
-          <g clip-path="url(#${clipId})">
-            <path d="M94,84 Q150,86 206,116 L206,128 Q150,98 94,96 Z" fill="#FFFFFF"/>
-            ${starPoly(165, 76, 3.8, 1.5, '#FFFFFF', 5, -90)}
-            ${stars.map(([sx, sy, sr]) => starPoly(sx, sy, sr, sr * 0.42, '#FFFFFF', 5, -90)).join('')}
-          </g>
-        `;
-      },
-    },
-    {
-      id: 'ar',
-      name: 'アルゼンチン',
-      en: 'Argentina',
-      capital: 'ブエノスアイレス',
-      region: '南アメリカ',
-      trivia: '中央の太陽は「五月の太陽（ソル・デ・マヨ）」と呼ばれ、インカ神話の太陽神インティをモチーフにしています。',
-      render() {
-        let rays = '';
-        for (let i = 0; i < 16; i++) {
-          const wavy = i % 2 === 1;
-          rays += `
-            <g transform="translate(150,100) rotate(${i * 22.5})">
-              ${wavy
-                ? `<path d="M0,-14 Q2,-20 0,-26" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/>`
-                : `<polygon points="0,-28 2.4,-14 -2.4,-14" fill="#F6B40E" stroke="#854D0E" stroke-width="0.6"/>`
-              }
-            </g>
-          `;
-        }
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#74ACDF"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#74ACDF"/>
-          ${rays}
-          <circle cx="150" cy="100" r="13.5" fill="#F6B40E" stroke="#854D0E" stroke-width="1.2"/>
-          <circle cx="145.5" cy="98" r="1.4" fill="#854D0E"/>
-          <circle cx="154.5" cy="98" r="1.4" fill="#854D0E"/>
-          <path d="M147,104.5 Q150,106.5 153,104.5" fill="none" stroke="#854D0E" stroke-width="1"/>
-        `;
-      },
-    },
-    {
-      id: 'cl',
-      name: 'チリ',
-      en: 'Chile',
-      capital: 'サンティアゴ',
-      region: '南アメリカ',
-      trivia: '「孤独の星（ラ・エストレージャ・ソリタリア）」と呼ばれる1つの星は、進歩と名誉への導きを表しています。白はアンデス山脈の雪を象徴します。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#FFFFFF"/>
-          <rect x="0" y="100" width="300" height="100" fill="#D52B1E"/>
-          <rect x="0" y="0" width="100" height="100" fill="#0039A6"/>
-          ${starPoly(50, 50, 26, 10.2, '#FFFFFF', 5, -90)}
-        `;
-      },
-    },
-    {
-      id: 'co',
-      name: 'コロンビア',
-      en: 'Colombia',
-      capital: 'ボゴタ',
-      region: '南アメリカ',
-      trivia: '上の黄色が旗の半分を占めるのが特徴で、豊富な黄金・資源を表します。青は太平洋とカリブ海の2つの海、赤は独立のための勇気を表します。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#FCD116"/>
-          <rect x="0" y="100" width="300" height="50" fill="#003893"/>
-          <rect x="0" y="150" width="300" height="50" fill="#CE1126"/>
-        `;
-      },
-    },
-
-    // ======================== AFRICA ========================
-    {
-      id: 'za',
-      name: '南アフリカ',
-      en: 'South Africa',
-      capital: 'プレトリア',
-      region: 'アフリカ',
-      trivia: '中央の緑のY字は、多様な歴史と民族が1つに合流して未来へ進む「国民の団結」を象徴しています。実は行政・立法・司法の3つの首都を持ちます。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#E03C31"/>
-          <rect x="0" y="100" width="300" height="100" fill="#001489"/>
-          <polygon points="0,0 38,0 132,68 300,68 300,132 132,132 38,200 0,200" fill="#FFFFFF"/>
-          <polygon points="0,0 20,0 126,78 300,78 300,122 126,122 20,200 0,200" fill="#007749"/>
-          <polygon points="0,24 100,100 0,176" fill="#FFB81C"/>
-          <polygon points="0,42 78,100 0,158" fill="#000000"/>
-        `;
-      },
-    },
-    {
-      id: 'eg',
-      name: 'エジプト',
-      en: 'Egypt',
-      capital: 'カイロ',
-      region: 'アフリカ',
-      trivia: '中央の金色の紋章は「サラディンの鷲」と呼ばれ、12世紀の英雄サラディンに由来する力と誇りの象徴です。',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#CE1126"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#000000"/>
-          <!-- Simplified Eagle of Saladin -->
-          <g transform="translate(150,100)">
-            <path d="M-20,-14 L-8,-18 L0,-12 L8,-18 L20,-14 L16,12 L8,16 L0,10 L-8,16 L-16,12 Z" fill="#C09300"/>
-            <rect x="-7" y="-10" width="14" height="20" rx="2" fill="#FFFFFF" stroke="#C09300" stroke-width="2"/>
-            <circle cx="0" cy="-19" r="4.5" fill="#C09300"/>
-            <rect x="-15" y="16" width="30" height="5" rx="2" fill="#C09300"/>
-          </g>
-        `;
-      },
-    },
-    {
-      id: 'ng',
-      name: 'ナイジェリア',
-      en: 'Nigeria',
-      capital: 'アブジャ',
-      region: 'アフリカ',
-      trivia: '左右の緑は豊かな森林と農業資源を、中央の白は平和と統一を表しています。1959年の公募で当時23歳の学生のデザインが選ばれました。',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#008751"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/>
-          <rect x="200" y="0" width="100" height="200" fill="#008751"/>
-        `;
-      },
-    },
-    {
-      id: 'ma',
-      name: 'モロッコ',
-      en: 'Morocco',
-      capital: 'ラバト',
-      region: 'アフリカ',
-      trivia: '赤い地に緑の五芒星（ソロモンの印）が描かれています。緑はイスラム教の象徴であり、星の5つの角はイスラム教の「五行」を表すとされます。',
-      render() {
-        // Interlaced pentagram
-        const pts = [];
-        for (let i = 0; i < 5; i++) {
-          const a = ((-90 + i * 72) * Math.PI) / 180;
-          pts.push([150 + Math.cos(a) * 44, 100 + Math.sin(a) * 44]);
-        }
-        const order = [0, 2, 4, 1, 3, 0];
-        const d = order
-          .map((idx, i) => `${i === 0 ? 'M' : 'L'}${pts[idx][0].toFixed(1)},${pts[idx][1].toFixed(1)}`)
-          .join(' ');
-        return `
-          <rect width="300" height="200" fill="#C1272D"/>
-          <path d="${d} Z" fill="none" stroke="#006233" stroke-width="7.5" stroke-linejoin="miter"/>
-        `;
-      },
-    },
-
-    // ======================== OCEANIA ========================
-    {
-      id: 'au',
-      name: 'オーストラリア',
-      en: 'Australia',
-      capital: 'キャンベラ',
-      region: 'オセアニア',
-      trivia: '左下の大きな七芒星「コモンウェルス・スター」は州と準州を表し、右側には南十字星が描かれています。首都はシドニーではなくキャンベラです。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#012169"/>
-          ${renderUnionJack(0, 0, 150, 100)}
-          ${starPoly(75, 150, 26, 11.5, '#FFFFFF', 7, -90)}
-          ${starPoly(225, 36, 13, 5.8, '#FFFFFF', 7, -90)}
-          ${starPoly(188, 90, 13, 5.8, '#FFFFFF', 7, -90)}
-          ${starPoly(260, 78, 13, 5.8, '#FFFFFF', 7, -90)}
-          ${starPoly(225, 166, 13, 5.8, '#FFFFFF', 7, -90)}
-          ${starPoly(242, 112, 7.5, 3.2, '#FFFFFF', 5, -90)}
-        `;
-      },
-    },
-    {
-      id: 'nz',
-      name: 'ニュージーランド',
-      en: 'New Zealand',
-      capital: 'ウェリントン',
-      region: 'オセアニア',
-      trivia: 'オーストラリア国旗とよく似ていますが、ニュージーランドは「白い縁取りのある4つの赤い星」が特徴で、左下に大きな星はありません。',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#012169"/>
-          ${renderUnionJack(0, 0, 150, 100)}
-          ${starPoly(225, 38, 14, 5.6, '#FFFFFF', 5, -90)}
-          ${starPoly(225, 38, 10.5, 4.2, '#CC142B', 5, -90)}
-          ${starPoly(192, 86, 13, 5.2, '#FFFFFF', 5, -90)}
-          ${starPoly(192, 86, 9.5, 3.8, '#CC142B', 5, -90)}
-          ${starPoly(258, 78, 12, 4.8, '#FFFFFF', 5, -90)}
-          ${starPoly(258, 78, 8.8, 3.5, '#CC142B', 5, -90)}
-          ${starPoly(225, 162, 15.5, 6.2, '#FFFFFF', 5, -90)}
-          ${starPoly(225, 162, 11.8, 4.7, '#CC142B', 5, -90)}
-        `;
-      },
-    },
-  ];
+    const obj = {
+      id,
+      name,
+      en,
+      capital,
+      region,
+      iso2,
+      featured: Boolean(featured),
+      unrecognized: Boolean(unrecognized),
+      aliases,
+      trivia: customTrivia || defaultTrivia,
+    };
+    obj.renderHtml = () => renderFlagVisual(obj);
+    return obj;
+  });
 
   // =========================================================================
-  // 24 Handcrafted Country & Flag Trivia Questions
+  // 28 Handcrafted Country & Flag Trivia Questions (including unrecognized states!)
   // =========================================================================
   const TRIVIA_QUESTIONS = [
     {
@@ -771,6 +361,27 @@
       explanation: 'スイスとバチカン市国の2カ国だけが、公式の縦横比が正方形（1:1）の国旗を採用しています。',
     },
     {
+      flagId: 'np',
+      question: '世界で唯一「四角形ではない（2つの三角形を重ねた）」形をしている国旗はどこの国？',
+      choices: ['ブータン', 'ネパール', 'スリランカ', 'モンゴル'],
+      answer: 1,
+      explanation: 'ネパールの国旗はヒマラヤ山脈とヒンドゥー教・仏教を象徴する2つの三角形を重ねた唯一無二の形です。',
+    },
+    {
+      flagId: 'py',
+      question: '国連加盟国の中で唯一「表と裏で中央のデザインが異なる」国旗を持つ国は？',
+      choices: ['パラグアイ', 'ウルグアイ', 'ボリビア', 'コロンビア'],
+      answer: 0,
+      explanation: 'パラグアイ国旗は表に国章、裏に国庫印（ライオンと自由の帽子）が描かれています。',
+    },
+    {
+      flagId: 'jm',
+      question: '国連加盟国の中で唯一、国旗に「赤・白・青」のいずれも使われていない国は？',
+      choices: ['ブラジル', 'ジャマイカ', 'サウジアラビア', 'ナイジェリア'],
+      answer: 1,
+      explanation: 'ジャマイカ国旗は緑・黒・黄色の3色のみで構成されており、赤・白・青を一切使っていません。',
+    },
+    {
       flagId: 'ph',
       question: 'フィリピンの国旗には「戦時中（有事）」にだけ行われる特殊な掲揚ルールがあります。それは何？',
       choices: ['太陽の向きを逆にする', '青と赤を上下逆さまに掲げる', '白い三角形を折りたたむ', '星の数を減らす'],
@@ -778,7 +389,7 @@
       explanation: 'フィリピン国旗は平時は「青が上」、戦時は「赤が上」にして掲揚することが法律で定められています。',
     },
     {
-      flagId: 'usa',
+      flagId: 'us',
       question: 'アメリカ合衆国の国旗にある「13本の赤と白の縞」は何を表している？',
       choices: ['独立当時の13の州', '建国に関わった13人の大統領', 'アメリカ大陸の13の大河', '13の独立戦争の勝利'],
       answer: 0,
@@ -831,7 +442,7 @@
       question: 'オーストラリア国旗とニュージーランド国旗を見分ける一番わかりやすい違いは？',
       choices: ['ニュージーランドの星は赤色で4つ', 'ニュージーランドは背景が緑色', 'オーストラリアにはユニオンジャックがない', 'ニュージーランドの星は黄色'],
       answer: 0,
-      explanation: 'オーストラリアは白い星が6つ（7角星中心）ですが、ニュージーランドは白い縁取りの赤い星が4つです。',
+      explanation: 'オーストラリアは白い星が6つですが、ニュージーランドは白い縁取りの赤い星が4つです。',
     },
     {
       flagId: 'au',
@@ -845,7 +456,7 @@
       question: 'ブラジルの首都はどこ？',
       choices: ['リオデジャネイロ', 'サンパウロ', 'ブラジリア', 'サルバドール'],
       answer: 2,
-      explanation: '1960年にリオデジャネイロから内陸の計画都市「ブラジリア」へ遷都されました。上空から見ると飛行機の形をしています。',
+      explanation: '1960年にリオデジャネイロから内陸の計画都市「ブラジリア」へ遷都されました。',
     },
     {
       flagId: 'tr',
@@ -873,7 +484,7 @@
       question: 'インドネシア国旗と配色がまったく同じ「上・赤、下・白」の国旗を持つヨーロッパの国は？',
       choices: ['ポーランド', 'モナコ', 'オーストリア', 'マルタ'],
       answer: 1,
-      explanation: 'モナコ公国はインドネシアと同じ「上・赤、下・白」ですが、モナコの方がやや正方形に近い比率（4:5）です。ポーランドは上下逆（上・白、下・赤）です。',
+      explanation: 'モナコ公国はインドネシアと同じ「上・赤、下・白」です（ポーランドは上下逆）。',
     },
     {
       flagId: 'kr',
@@ -883,56 +494,64 @@
       explanation: '左上が天（乾）、右下が地（坤）、右上が水（坎）、左下が火（離）を表しています。',
     },
     {
-      flagId: 'fi',
-      question: 'フィンランド国旗の「白」と「青」が表している自然のモチーフは？',
-      choices: ['雲と海', '雪と湖・空', '白夜とオーロラ', '白樺と川'],
-      answer: 1,
-      explanation: '白は冬に国土を覆う「雪」、青は「森と湖の国」ならではの無数の湖と澄んだ空を表しています。',
+      flagId: 'dk',
+      question: '現存する中で「世界最古の国旗」として知られる北欧の国は？',
+      choices: ['スウェーデン', 'ノルウェー', 'デンマーク', 'フィンランド'],
+      answer: 2,
+      explanation: 'デンマークの国旗「ダンネブロ」は13世紀の伝説に由来し、現存する世界最古の国旗とされます。',
     },
     {
       flagId: 'za',
       question: '南アフリカ国旗の中央に大きく描かれた緑色の「Y字」が象徴しているものは？',
       choices: ['2つの大洋の合流', '多様な民族・歴史が1つに合流する団結', '国内を流れる大河', '勝利（Victory）の頭文字'],
       answer: 1,
-      explanation: 'アパルトヘイト撤廃後の1994年に制定され、多様な道が1つに合流し未来へ進む団結をY字で表現しています。',
-    },
-    {
-      flagId: 'ar',
-      question: 'アルゼンチン国旗の中央に描かれた顔のある太陽は、何と呼ばれる？',
-      choices: ['黄金の太陽', '五月の太陽', 'アンデスの太陽', '南十字の太陽'],
-      answer: 1,
-      explanation: '1810年の五月革命にちなみ「五月の太陽（ソル・デ・マヨ）」と呼ばれ、インカ神話の太陽神インティがモチーフです。',
-    },
-    {
-      flagId: 'es',
-      question: 'スペイン国旗に鮮やかな「赤・黄・赤」の配色が採用された最初の理由は？',
-      choices: ['太陽とワインを表現するため', '海上で他国の船と見分けやすくするため', '王室の宝石の色に合わせたため', '闘牛の布の色に由来するため'],
-      answer: 1,
-      explanation: '18世紀当時、白地の軍艦旗が多く海上で見分けにくかったため、遠目にも目立つ赤と黄色の配色が選ばれました。',
+      explanation: '1994年に制定され、多様な道が1つに合流し未来へ進む団結をY字で表現しています。',
     },
     {
       flagId: 'my',
       question: 'マレーシア国旗の左上に描かれた黄色い星には、いくつの角（頂点）がある？',
       choices: ['5角', '8角', '12角', '14角'],
       answer: 3,
-      explanation: '13の州と連邦直轄領の団結を表すため、縞の本数と同じ「14角」の星（連邦星）が描かれています。',
+      explanation: '13の州と連邦直轄領の団結を表すため、縞の本数と同じ「14角」の星が描かれています。',
     },
     {
-      flagId: 'th',
-      question: 'タイ国旗の中央にある太い「青色の帯」が象徴しているものは？',
-      choices: ['アンダマン海', '国王（王室）', '仏教の教え', '自由と独立'],
-      answer: 1,
-      explanation: 'タイ国旗は赤が「国家・国民」、白が「宗教」、中央の青が「国王」を表しています。',
-    },
-    {
-      flagId: 'uk',
+      flagId: 'gb',
       question: 'イギリスの国旗「ユニオンジャック」は、いくつの十字を組み合わせて作られている？',
       choices: ['2つ', '3つ', '4つ', '5つ'],
       answer: 1,
-      explanation: 'イングランド（聖ジョージ）、スコットランド（聖アンドリュー）、アイルランド（聖パトリック）の3つの十字の組み合わせです。',
+      explanation: 'イングランド・スコットランド・アイルランドの3つの十字の組み合わせです。',
+    },
+    {
+      flagId: 'somaliland',
+      question: '1991年にソマリアから独立を宣言し、独自の政府・通貨を持つ事実上の独立国家は？',
+      choices: ['ソマリランド', '沿ドニエストル', '西サハラ', 'アブハジア'],
+      answer: 0,
+      explanation: 'ソマリランド（首都ハルゲイサ）は国際的な承認は限定的ですが、安定した独自統治を行っています。',
+    },
+    {
+      flagId: 'xk',
+      question: 'コソボ国旗の青い地に描かれている「6つの白い星」は何を表している？',
+      choices: ['6つの大きな湖', '国内の主要6民族', '独立を承認した最初の6カ国', '6つの山脈'],
+      answer: 1,
+      explanation: 'コソボ国旗の6つの星は、国内に暮らすアルバニア人・セルビア人など主要6民族の共存を表しています。',
+    },
+    {
+      flagId: 'abkhazia',
+      question: 'アブハジアの国旗の左上に描かれた「開いた白い手のひら」が意味するメッセージは？',
+      choices: ['友には歓迎を、敵には拒絶を', '5つの州の団結', '平和の祈り', '豊かな農業の恵み'],
+      answer: 0,
+      explanation: 'アブハジア国旗の開いた右手は、古来の紋章に由来し「友には歓迎を、敵には拒絶を」を表します。',
+    },
+    {
+      flagId: 'sealand',
+      question: 'イギリス沖の海上要塞跡に1967年に独立宣言された、世界的に有名なミクロネーションは？',
+      choices: ['シーランド公国', 'リベルランド', 'モロッシア共和国', 'ハット・リバー公国'],
+      answer: 0,
+      explanation: 'シーランド公国は北海の海上プラットフォーム上に建国が宣言され、独自の旗・パスポート・切手を発行しています。',
     },
   ];
 
   window.COUNTRIES_DATA = COUNTRIES;
   window.TRIVIA_QUESTIONS = TRIVIA_QUESTIONS;
+  window.renderFlagVisual = renderFlagVisual;
 })();

@@ -1,5 +1,5 @@
 /**
- * World & Flag Quiz — Core Quiz Controller
+ * World & Flag Quiz — Core Quiz Controller (All 206 Countries + Unrecognized States!)
  */
 
 (function () {
@@ -13,6 +13,12 @@
     'name-to-flag': '国名 → 国旗',
     capital: '首都クイズ',
     trivia: '国旗トリビア',
+  };
+
+  const SCOPE_LABELS = {
+    all: '全国206カ国（未承認含む）',
+    featured: '主要40カ国',
+    unrecognized: '未承認・一部承認国家',
   };
 
   const CHOICE_KEYS = ['A', 'B', 'C', 'D'];
@@ -33,6 +39,7 @@
     homeBestScore: document.getElementById('home-best-score'),
     homePlayCount: document.getElementById('home-play-count'),
     modeCards: document.querySelectorAll('.mode-card'),
+    scopeBtns: document.querySelectorAll('.scope-btn'),
     optTimed: document.getElementById('opt-timed'),
     optRelaxed: document.getElementById('opt-relaxed'),
     btnStart: document.getElementById('btn-start'),
@@ -51,7 +58,7 @@
     qRegionHint: document.getElementById('q-region-hint'),
     qPrompt: document.getElementById('q-prompt'),
     qFlagStage: document.getElementById('q-flag-stage'),
-    qFlagSvg: document.getElementById('q-flag-svg'),
+    qFlagHolder: document.getElementById('q-flag-holder'),
     choicesContainer: document.getElementById('choices-container'),
 
     feedbackPanel: document.getElementById('feedback-panel'),
@@ -75,6 +82,8 @@
     atlasModal: document.getElementById('atlas-modal'),
     btnCloseAtlas: document.getElementById('btn-close-atlas'),
     atlasFilters: document.getElementById('atlas-filters'),
+    atlasSearch: document.getElementById('atlas-search'),
+    atlasCount: document.getElementById('atlas-count'),
     atlasGrid: document.getElementById('atlas-grid'),
 
     confettiCanvas: document.getElementById('confetti-canvas'),
@@ -82,6 +91,7 @@
 
   // State
   let selectedMode = 'mix';
+  let selectedScope = 'all';
   let isTimed = true;
   let questions = [];
   let currentIdx = 0;
@@ -96,6 +106,7 @@
   let activeScreen = 'home';
   let stats = loadStats();
   let atlasRegion = 'すべて';
+  let atlasQuery = '';
 
   function loadStats() {
     try {
@@ -123,27 +134,48 @@
     return copy;
   }
 
+  function normalizeText(str) {
+    return (str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+      .replace(/\s+/g, '');
+  }
+
   function findCountryById(id) {
     return window.COUNTRIES_DATA.find((c) => c.id === id);
   }
 
-  function pickDistractors(targetCountry, count = 3) {
-    const others = window.COUNTRIES_DATA.filter((c) => c.id !== targetCountry.id);
-    const sameRegion = shuffle(others.filter((c) => c.region === targetCountry.region));
-    const diffRegion = shuffle(others.filter((c) => c.region !== targetCountry.region));
-    // Prefer 1-2 from same region for interesting choices, plus others
-    const picked = [...sameRegion.slice(0, 2), ...diffRegion].slice(0, count);
-    return picked;
+  function getCountryPool() {
+    if (selectedScope === 'featured') {
+      return window.COUNTRIES_DATA.filter((c) => c.featured);
+    }
+    if (selectedScope === 'unrecognized') {
+      return window.COUNTRIES_DATA.filter((c) => c.unrecognized);
+    }
+    return window.COUNTRIES_DATA;
   }
 
-  function makeFlagToNameQuestion(country) {
-    const distractors = pickDistractors(country, 3);
+  function pickDistractors(targetCountry, pool, count = 3) {
+    const base = pool.length >= 4 ? pool : window.COUNTRIES_DATA;
+    const others = base.filter((c) => c.id !== targetCountry.id);
+    const sameRegion = shuffle(others.filter((c) => c.region === targetCountry.region));
+    const diffRegion = shuffle(others.filter((c) => c.region !== targetCountry.region));
+    const picked = [...sameRegion.slice(0, 2), ...diffRegion];
+    if (picked.length < count) {
+      picked.push(...sameRegion.slice(2));
+    }
+    return picked.slice(0, count);
+  }
+
+  function makeFlagToNameQuestion(country, pool) {
+    const distractors = pickDistractors(country, pool, 3);
     const options = shuffle([country, ...distractors]);
     return {
       type: 'flag-to-name',
       genreLabel: '国旗 → 国名',
-      regionHint: `地域：${country.region}`,
-      prompt: 'この国旗はどの国？',
+      regionHint: country.unrecognized ? '未承認・一部承認国家' : `地域：${country.region}`,
+      prompt: 'この国旗はどの国・地域？',
       flagCountry: country,
       isVisualChoices: false,
       choices: options.map((c) => ({ label: c.name, country: c })),
@@ -153,13 +185,13 @@
     };
   }
 
-  function makeNameToFlagQuestion(country) {
-    const distractors = pickDistractors(country, 3);
+  function makeNameToFlagQuestion(country, pool) {
+    const distractors = pickDistractors(country, pool, 3);
     const options = shuffle([country, ...distractors]);
     return {
       type: 'name-to-flag',
       genreLabel: '国名 → 国旗',
-      regionHint: `地域：${country.region}`,
+      regionHint: country.unrecognized ? '未承認・一部承認国家' : `地域：${country.region}`,
       prompt: `「${country.name}」の国旗はどれ？`,
       flagCountry: null,
       isVisualChoices: true,
@@ -171,14 +203,14 @@
     };
   }
 
-  function makeCapitalQuestion(country) {
-    const distractors = pickDistractors(country, 3);
+  function makeCapitalQuestion(country, pool) {
+    const distractors = pickDistractors(country, pool, 3);
     const options = shuffle([country, ...distractors]);
     return {
       type: 'capital',
       genreLabel: '首都クイズ',
-      regionHint: `地域：${country.region}`,
-      prompt: `「${country.name}」の首都はどこ？`,
+      regionHint: country.unrecognized ? '未承認・一部承認国家' : `地域：${country.region}`,
+      prompt: `「${country.name}」の首都（中心都市）はどこ？`,
       flagCountry: country,
       isVisualChoices: false,
       choices: options.map((c) => ({ label: c.capital, country: c })),
@@ -208,30 +240,41 @@
   }
 
   function generateRunQuestions(mode) {
-    const countries = shuffle(window.COUNTRIES_DATA);
+    const pool = getCountryPool();
+    const countries = shuffle(pool);
     const trivias = shuffle(window.TRIVIA_QUESTIONS);
 
     if (mode === 'flag-to-name') {
-      return countries.slice(0, QUESTIONS_PER_RUN).map(makeFlagToNameQuestion);
+      return countries.slice(0, QUESTIONS_PER_RUN).map((c) => makeFlagToNameQuestion(c, pool));
     }
     if (mode === 'name-to-flag') {
-      return countries.slice(0, QUESTIONS_PER_RUN).map(makeNameToFlagQuestion);
+      return countries.slice(0, QUESTIONS_PER_RUN).map((c) => makeNameToFlagQuestion(c, pool));
     }
     if (mode === 'capital') {
-      return countries.slice(0, QUESTIONS_PER_RUN).map(makeCapitalQuestion);
+      return countries.slice(0, QUESTIONS_PER_RUN).map((c) => makeCapitalQuestion(c, pool));
     }
     if (mode === 'trivia') {
       return trivias.slice(0, QUESTIONS_PER_RUN).map(makeTriviaQuestion);
     }
 
-    // Mix mode: 3 flag-to-name + 2 name-to-flag + 2 capital + 3 trivia = 10 questions
+    // Mix mode: 3 flag-to-name + 2 name-to-flag + 2 capital + 3 trivia
+    const filteredTrivia =
+      selectedScope === 'unrecognized'
+        ? shuffle(window.TRIVIA_QUESTIONS.filter((t) => {
+            const c = findCountryById(t.flagId);
+            return c && c.unrecognized;
+          }))
+        : trivias;
+    const triviaCount = Math.min(3, filteredTrivia.length);
+    const extraFlags = 3 - triviaCount;
+
     const list = [
-      ...countries.slice(0, 3).map(makeFlagToNameQuestion),
-      ...countries.slice(3, 5).map(makeNameToFlagQuestion),
-      ...countries.slice(5, 7).map(makeCapitalQuestion),
-      ...trivias.slice(0, 3).map(makeTriviaQuestion),
+      ...countries.slice(0, 3 + extraFlags).map((c) => makeFlagToNameQuestion(c, pool)),
+      ...countries.slice(3 + extraFlags, 5 + extraFlags).map((c) => makeNameToFlagQuestion(c, pool)),
+      ...countries.slice(5 + extraFlags, 7 + extraFlags).map((c) => makeCapitalQuestion(c, pool)),
+      ...filteredTrivia.slice(0, triviaCount).map(makeTriviaQuestion),
     ];
-    return shuffle(list);
+    return shuffle(list).slice(0, QUESTIONS_PER_RUN);
   }
 
   function showScreen(name) {
@@ -271,7 +314,10 @@
     correctCount = 0;
     history = [];
 
-    els.quizModeBadge.textContent = MODE_LABELS[selectedMode];
+    els.quizModeBadge.textContent =
+      selectedMode === 'trivia'
+        ? MODE_LABELS[selectedMode]
+        : `${MODE_LABELS[selectedMode]}・${SCOPE_LABELS[selectedScope]}`;
     els.quizScore.textContent = '0 pt';
     els.quizCombo.classList.add('hidden');
     els.timerRow.classList.toggle('hidden', !isTimed);
@@ -299,7 +345,7 @@
       updateTimerUI();
       if (timeLeftMs <= 0) {
         stopTimer();
-        handleAnswer(-1); // Timeout
+        handleAnswer(-1);
       }
     }, 100);
   }
@@ -326,12 +372,11 @@
 
     if (q.flagCountry) {
       els.qFlagStage.classList.remove('hidden');
-      els.qFlagSvg.innerHTML = q.flagCountry.render();
+      els.qFlagHolder.innerHTML = q.flagCountry.renderHtml();
     } else {
       els.qFlagStage.classList.add('hidden');
     }
 
-    // Build choices
     els.choicesContainer.classList.toggle('flag-choices-grid', q.isVisualChoices);
     if (q.isVisualChoices) {
       els.choicesContainer.innerHTML = q.choices
@@ -339,7 +384,7 @@
           (ch, idx) => `
             <button class="choice-btn flag-choice" data-idx="${idx}" type="button">
               <div class="choice-flag-wrap">
-                <svg class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${ch.country.render()}</svg>
+                ${ch.country.renderHtml()}
                 <div class="flag-sheen" aria-hidden="true"></div>
               </div>
               <div class="choice-flag-footer">
@@ -396,7 +441,6 @@
       window.soundEngine.playMiss();
     }
 
-    // Update HUD
     els.quizScore.textContent = `${score.toLocaleString()} pt`;
     if (combo >= 2) {
       els.quizCombo.textContent = `🔥 ${combo}連続`;
@@ -405,7 +449,6 @@
       els.quizCombo.classList.add('hidden');
     }
 
-    // Style choice buttons
     els.choicesContainer.querySelectorAll('.choice-btn').forEach((btn, idx) => {
       btn.disabled = true;
       const reveal = btn.querySelector('.choice-flag-reveal');
@@ -420,14 +463,12 @@
       }
     });
 
-    // Save history for review
     history.push({
       question: q,
       isCorrect,
       chosenLabel: chosenIdx >= 0 ? q.choices[chosenIdx].label : '時間切れ',
     });
 
-    // Show feedback panel
     els.feedbackPanel.classList.remove('hidden', 'is-correct', 'is-wrong');
     els.feedbackPanel.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
 
@@ -482,18 +523,17 @@
     els.resultRank.className = `rank-badge rank-${rank.toLowerCase()}`;
     els.resultNewRecord.classList.toggle('hidden', !isNewRecord);
     els.resultHeadline.textContent = headline;
-    els.resultSubline.textContent = `${MODE_LABELS[selectedMode]}（${isTimed ? '15秒チャレンジ' : 'じっくりモード'}）`;
+    els.resultSubline.textContent = `${MODE_LABELS[selectedMode]}・${SCOPE_LABELS[selectedScope]}（${isTimed ? '15秒チャレンジ' : 'じっくりモード'}）`;
 
     els.resScore.textContent = `${score.toLocaleString()} pt`;
     els.resCorrect.textContent = `${correctCount} / ${questions.length}`;
     els.resCombo.textContent = `${maxCombo} 連続`;
 
-    // Render review list
     els.reviewList.innerHTML = history
       .map((item, idx) => {
         const flagObj = item.question.flagCountry || item.question.reviewFlag;
         const thumbHtml = flagObj
-          ? `<div class="review-thumb"><svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${flagObj.render()}</svg></div>`
+          ? `<div class="review-thumb">${flagObj.renderHtml()}</div>`
           : '';
         return `
           <li class="review-item">
@@ -519,10 +559,47 @@
   }
 
   // =========================================================================
-  // 36-Country Flag Atlas Modal
+  // 206-Country Flag Atlas Modal (with region filter + Japanese search)
   // =========================================================================
+  function renderAtlasGrid() {
+    const q = normalizeText(atlasQuery);
+    const filtered = window.COUNTRIES_DATA.filter((c) => {
+      const regionMatch =
+        atlasRegion === 'すべて' ||
+        (atlasRegion === '未承認・一部承認' ? c.unrecognized : c.region === atlasRegion);
+      if (!regionMatch) return false;
+      if (!q) return true;
+      return (
+        normalizeText(c.name).includes(q) ||
+        normalizeText(c.capital).includes(q) ||
+        normalizeText(c.en).includes(q) ||
+        (c.aliases && c.aliases.some((a) => normalizeText(a).includes(q)))
+      );
+    });
+
+    if (els.atlasCount) {
+      els.atlasCount.textContent = `${filtered.length} 件表示`;
+    }
+
+    els.atlasGrid.innerHTML = filtered
+      .map(
+        (c) => `
+          <article class="atlas-item">
+            <div class="atlas-flag">${c.renderHtml()}</div>
+            <div class="atlas-item-head">
+              <span class="atlas-name">${c.name}</span>
+              <span class="atlas-region ${c.unrecognized ? 'unrec-mini' : ''}">${c.unrecognized ? '未承認・一部承認' : c.region}</span>
+            </div>
+            <div class="atlas-capital">首都：${c.capital}</div>
+            <p class="atlas-trivia">${c.trivia}</p>
+          </article>
+        `
+      )
+      .join('');
+  }
+
   function openAtlas() {
-    const regions = ['すべて', 'アジア', 'ヨーロッパ', '北・中央アメリカ', '南アメリカ', 'アフリカ', 'オセアニア'];
+    const regions = ['すべて', 'アジア', 'ヨーロッパ', '北・中央アメリカ', '南アメリカ', 'アフリカ', 'オセアニア', '未承認・一部承認'];
     els.atlasFilters.innerHTML = regions
       .map(
         (r) =>
@@ -537,29 +614,7 @@
       });
     });
 
-    const filtered =
-      atlasRegion === 'すべて'
-        ? window.COUNTRIES_DATA
-        : window.COUNTRIES_DATA.filter((c) => c.region === atlasRegion);
-
-    els.atlasGrid.innerHTML = filtered
-      .map(
-        (c) => `
-          <article class="atlas-item">
-            <div class="atlas-flag">
-              <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${c.render()}</svg>
-            </div>
-            <div class="atlas-item-head">
-              <span class="atlas-name">${c.name}</span>
-              <span class="atlas-region">${c.region}</span>
-            </div>
-            <div class="atlas-capital">首都：${c.capital}</div>
-            <p class="atlas-trivia">${c.trivia}</p>
-          </article>
-        `
-      )
-      .join('');
-
+    renderAtlasGrid();
     els.atlasModal.classList.remove('hidden');
   }
 
@@ -637,6 +692,13 @@
     });
   });
 
+  els.scopeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedScope = btn.dataset.scope;
+      els.scopeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
   [els.optTimed, els.optRelaxed].forEach((btn) => {
     btn.addEventListener('click', () => {
       isTimed = btn.dataset.timed === 'true';
@@ -669,13 +731,18 @@
   els.atlasModal.addEventListener('click', (e) => {
     if (e.target === els.atlasModal) closeAtlas();
   });
+  if (els.atlasSearch) {
+    els.atlasSearch.addEventListener('input', () => {
+      atlasQuery = els.atlasSearch.value;
+      renderAtlasGrid();
+    });
+  }
 
   els.btnSound.addEventListener('click', () => {
     window.soundEngine.toggleMute();
     updateSoundUI();
   });
 
-  // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
     if (!els.atlasModal.classList.contains('hidden')) {
       if (e.key === 'Escape') closeAtlas();

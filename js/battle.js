@@ -1,256 +1,82 @@
 /**
- * Country Battle Mode (国バトル — 日本語入力対応)
- * Type any two country names in Japanese and watch them clash with unique stats & special moves!
+ * Country Battle Mode (国バトル — 全206カ国＋未承認国家＋カスタム日本語入力対応)
  */
 
 (function () {
-  // Battle profiles for all 36 main countries
-  const BATTLE_PROFILES = {
-    jp: { aliases: ['にほん', 'にっぽん', 'ジャパン'], atk: 84, def: 86, spd: 92, sp: 90, special: '桜吹雪・新幹線ラッシュ' },
-    kr: { aliases: ['かんこく', '韓国', 'だいかんみんこく'], atk: 82, def: 78, spd: 90, sp: 88, special: '太極ハーモニー・ブレイク' },
-    in: { aliases: ['いんど'], atk: 88, def: 82, spd: 76, sp: 92, special: '24連アショーカ・チャクラ' },
-    ph: { aliases: ['ふぃりぴん'], atk: 76, def: 74, spd: 86, sp: 84, special: '八光のサンバースト' },
-    my: { aliases: ['まれーしあ'], atk: 78, def: 79, spd: 82, sp: 85, special: '栄光の14連スターストライク' },
-    tr: { aliases: ['とるこ'], atk: 85, def: 83, spd: 80, sp: 86, special: 'クレセント・オスマン斬り' },
-    il: { aliases: ['いすらえる'], atk: 87, def: 89, spd: 85, sp: 84, special: 'ダビデの星・アイアンシールド' },
-    vn: { aliases: ['べとなむ'], atk: 80, def: 82, spd: 88, sp: 82, special: '金星ライジング・インパクト' },
-    th: { aliases: ['たい'], atk: 79, def: 78, spd: 85, sp: 86, special: 'ムエタイ・トライロング連撃' },
-    id: { aliases: ['いんどねしあ'], atk: 82, def: 80, spd: 81, sp: 84, special: '赤道ボルケーノ・ウェーブ' },
+  // Curated battle profiles for notable countries & all unrecognized states
+  const CURATED_PROFILES = {
+    jp: { atk: 84, def: 86, spd: 92, sp: 90, special: '桜吹雪・新幹線ラッシュ' },
+    kr: { atk: 82, def: 78, spd: 90, sp: 88, special: '太極ハーモニー・ブレイク' },
+    cn: { atk: 92, def: 86, spd: 81, sp: 90, special: '万里の長城・龍脈インパクト' },
+    in: { atk: 88, def: 82, spd: 76, sp: 92, special: '24連アショーカ・チャクラ' },
+    ph: { atk: 76, def: 74, spd: 86, sp: 84, special: '八光のサンバースト' },
+    my: { atk: 78, def: 79, spd: 82, sp: 85, special: '栄光の14連スターストライク' },
+    tr: { atk: 85, def: 83, spd: 80, sp: 86, special: 'クレセント・オスマン斬り' },
+    il: { atk: 87, def: 89, spd: 85, sp: 84, special: 'ダビデの星・アイアンシールド' },
+    vn: { atk: 80, def: 82, spd: 88, sp: 82, special: '金星ライジング・インパクト' },
+    th: { atk: 79, def: 78, spd: 85, sp: 86, special: 'ムエタイ・トライロング連撃' },
+    id: { atk: 82, def: 80, spd: 81, sp: 84, special: '赤道ボルケーノ・ウェーブ' },
+    sg: { atk: 80, def: 86, spd: 90, sp: 88, special: 'マーライオン・ハイドロキャノン' },
+    np: { atk: 81, def: 87, spd: 82, sp: 91, special: 'ヒマラヤ三角旗・エベレスト斬' },
+    bt: { atk: 79, def: 85, spd: 81, sp: 92, special: '雷龍ドゥク・サンダーボルト' },
 
-    uk: { aliases: ['いぎりす', '英国', 'えいこく', 'ぐれーとぶりてん'], atk: 86, def: 88, spd: 80, sp: 89, special: 'ユニオン・ロイヤルガード' },
-    fr: { aliases: ['ふらんす', '仏国'], atk: 85, def: 82, spd: 84, sp: 92, special: 'トリコロール・レボリューション' },
-    de: { aliases: ['どいつ', '独国'], atk: 89, def: 90, spd: 81, sp: 84, special: '鉄壁のマイスター・ブリッツ' },
-    it: { aliases: ['いたりあ', '伊国'], atk: 81, def: 80, spd: 84, sp: 91, special: 'ルネサンス・グランドフィナーレ' },
-    es: { aliases: ['すぺいん'], atk: 83, def: 79, spd: 86, sp: 88, special: '情熱のフラメンコ・マタドール' },
-    gr: { aliases: ['ぎりしゃ'], atk: 79, def: 84, spd: 78, sp: 93, special: 'オリンポス神々の雷撃' },
-    no: { aliases: ['のるうぇー'], atk: 81, def: 87, spd: 82, sp: 85, special: 'フィヨルド・オーロラクロス' },
-    se: { aliases: ['すうぇーでん'], atk: 82, def: 85, spd: 84, sp: 88, special: 'トレクローノル・ノーベル閃光' },
-    ch: { aliases: ['すいす'], atk: 76, def: 95, spd: 82, sp: 88, special: 'アルプス絶対中立シールド' },
-    fi: { aliases: ['ふぃんらんど'], atk: 78, def: 86, spd: 83, sp: 89, special: '白夜のサウナ・ブリザード' },
-    ua: { aliases: ['うくらいな'], atk: 84, def: 85, spd: 83, sp: 86, special: '黄金小麦と蒼天のトライデント' },
+    gb: { atk: 86, def: 88, spd: 80, sp: 89, special: 'ユニオン・ロイヤルガード' },
+    fr: { atk: 85, def: 82, spd: 84, sp: 92, special: 'トリコロール・レボリューション' },
+    de: { atk: 89, def: 90, spd: 81, sp: 84, special: '鉄壁のマイスター・ブリッツ' },
+    it: { atk: 81, def: 80, spd: 84, sp: 91, special: 'ルネサンス・グランドフィナーレ' },
+    es: { atk: 83, def: 79, spd: 86, sp: 88, special: '情熱のフラメンコ・マタドール' },
+    gr: { atk: 79, def: 84, spd: 78, sp: 93, special: 'オリンポス神々の雷撃' },
+    no: { atk: 81, def: 87, spd: 82, sp: 85, special: 'フィヨルド・オーロラクロス' },
+    se: { atk: 82, def: 85, spd: 84, sp: 88, special: 'トレクローノル・ノーベル閃光' },
+    ch: { atk: 76, def: 95, spd: 82, sp: 88, special: 'アルプス絶対中立シールド' },
+    fi: { atk: 78, def: 86, spd: 83, sp: 89, special: '白夜のサウナ・ブリザード' },
+    ua: { atk: 84, def: 85, spd: 83, sp: 86, special: '黄金小麦と蒼天のトライデント' },
+    ru: { atk: 90, def: 88, spd: 76, sp: 84, special: 'シベリア極寒ブリザード' },
+    va: { atk: 72, def: 92, spd: 78, sp: 96, special: 'サン・ピエトロ聖なる祝福' },
 
-    usa: { aliases: ['あめりか', 'アメリカ', '米国', 'べいこく', 'あめりかがっしゅうこく'], atk: 93, def: 85, spd: 83, sp: 89, special: 'スターズ＆ストライプス・キャノン' },
-    ca: { aliases: ['かなだ'], atk: 80, def: 88, spd: 82, sp: 85, special: 'メープル・オーロラストーム' },
-    mx: { aliases: ['めきしこ'], atk: 84, def: 79, spd: 85, sp: 89, special: 'アステカ黄金ワシ急降下' },
-    pa: { aliases: ['ぱなま'], atk: 75, def: 78, spd: 86, sp: 84, special: '大洋貫通パナマキャナル波' },
-    cu: { aliases: ['きゅーば'], atk: 80, def: 79, spd: 87, sp: 85, special: 'カリブの情熱サルサ・ビート' },
+    us: { atk: 93, def: 85, spd: 83, sp: 89, special: 'スターズ＆ストライプス・キャノン' },
+    ca: { atk: 80, def: 88, spd: 82, sp: 85, special: 'メープル・オーロラストーム' },
+    mx: { atk: 84, def: 79, spd: 85, sp: 89, special: 'アステカ黄金ワシ急降下' },
+    pa: { atk: 75, def: 78, spd: 86, sp: 84, special: '大洋貫通パナマキャナル波' },
+    cu: { atk: 80, def: 79, spd: 87, sp: 85, special: 'カリブの情熱サルサ・ビート' },
 
-    br: { aliases: ['ぶらじる'], atk: 88, def: 79, spd: 89, sp: 92, special: 'サンバ・カーニバルストーム' },
-    ar: { aliases: ['あるぜんちん'], atk: 86, def: 78, spd: 88, sp: 89, special: '五月の太陽・タンゴブレイズ' },
-    cl: { aliases: ['ちり'], atk: 79, def: 83, spd: 84, sp: 84, special: 'アンデス孤独の星スラッシュ' },
-    co: { aliases: ['ころんびあ'], atk: 80, def: 78, spd: 85, sp: 86, special: 'エルドラド黄金コーヒー嵐' },
+    br: { atk: 88, def: 79, spd: 89, sp: 92, special: 'サンバ・カーニバルストーム' },
+    ar: { atk: 86, def: 78, spd: 88, sp: 89, special: '五月の太陽・タンゴブレイズ' },
+    cl: { atk: 79, def: 83, spd: 84, sp: 84, special: 'アンデス孤独の星スラッシュ' },
+    co: { atk: 80, def: 78, spd: 85, sp: 86, special: 'エルドラド黄金コーヒー嵐' },
 
-    za: { aliases: ['みなみあふりか'], atk: 83, def: 82, spd: 84, sp: 86, special: 'レインボー・ユナイトYブレード' },
-    eg: { aliases: ['えじぷと'], atk: 84, def: 86, spd: 76, sp: 93, special: 'ファラオのピラミッド召喚' },
-    ng: { aliases: ['ないじぇりあ'], atk: 84, def: 79, spd: 88, sp: 84, special: 'グリーン・イーグルス疾風撃' },
-    ma: { aliases: ['もろっこ'], atk: 80, def: 81, spd: 84, sp: 87, special: 'サハラ砂漠のソロモン五芒星' },
+    za: { atk: 83, def: 82, spd: 84, sp: 86, special: 'レインボー・ユナイトYブレード' },
+    eg: { atk: 84, def: 86, spd: 76, sp: 93, special: 'ファラオのピラミッド召喚' },
+    ng: { atk: 84, def: 79, spd: 88, sp: 84, special: 'グリーン・イーグルス疾風撃' },
+    ma: { atk: 80, def: 81, spd: 84, sp: 87, special: 'サハラ砂漠のソロモン五芒星' },
 
-    au: { aliases: ['おーすとらりあ', '豪州'], atk: 84, def: 85, spd: 85, sp: 85, special: 'サザンクロス・ブーメラン' },
-    nz: { aliases: ['にゅーじーらんど'], atk: 80, def: 84, spd: 86, sp: 87, special: 'オールブラックス・ハカ衝撃波' },
+    au: { atk: 84, def: 85, spd: 85, sp: 85, special: 'サザンクロス・ブーメラン' },
+    nz: { atk: 80, def: 84, spd: 86, sp: 87, special: 'オールブラックス・ハカ衝撃波' },
+
+    // Unrecognized / Partially Recognized States
+    tw: { atk: 83, def: 86, spd: 90, sp: 90, special: '青天白日・半導体レーザー' },
+    ps: { atk: 80, def: 84, spd: 84, sp: 88, special: 'オリーブの枝・不屈の連撃' },
+    xk: { atk: 79, def: 82, spd: 86, sp: 86, special: '六星バルカン・ストライク' },
+    eh: { atk: 78, def: 83, spd: 87, sp: 85, special: 'サハラ砂嵐・ミラージュ斬' },
+    somaliland: { atk: 80, def: 84, spd: 85, sp: 87, special: 'ハルゲイサ独立の黒星弾' },
+    'northern-cyprus': { atk: 79, def: 82, spd: 83, sp: 86, special: '地中海クレセント・ブレイド' },
+    abkhazia: { atk: 81, def: 84, spd: 84, sp: 87, special: '開かれた手のひら・七星掌底' },
+    'south-ossetia': { atk: 82, def: 85, spd: 80, sp: 84, special: 'コーカサス三色アバランシェ' },
+    transnistria: { atk: 83, def: 86, spd: 79, sp: 85, special: 'ドニエストル紅緑キャノン' },
+    ck: { atk: 76, def: 80, spd: 88, sp: 86, special: '南太平洋15星リングウェーブ' },
+    nu: { atk: 75, def: 81, spd: 87, sp: 86, special: 'ポリネシア黄金サンゴ波' },
+    sealand: { atk: 78, def: 90, spd: 85, sp: 93, special: '北海プラットフォーム要塞砲' },
   };
 
-  // Extra popular countries so Japanese input matches even more countries with real SVG flags!
-  const EXTRA_COUNTRIES = [
-    {
-      id: 'cn', name: '中華人民共和国', aliases: ['中国', 'ちゅうごく', 'ちゃいな'], region: 'アジア',
-      atk: 92, def: 86, spd: 81, sp: 90, special: '万里の長城・龍脈インパクト',
-      render() {
-        const star = (cx, cy, r) => {
-          const pts = [];
-          for (let i = 0; i < 10; i++) {
-            const rad = i % 2 === 0 ? r : r * 0.4;
-            const a = (-90 + i * 36) * Math.PI / 180;
-            pts.push(`${(cx + Math.cos(a) * rad).toFixed(1)},${(cy + Math.sin(a) * rad).toFixed(1)}`);
-          }
-          return `<polygon points="${pts.join(' ')}" fill="#FFDE00"/>`;
-        };
-        return `
-          <rect width="300" height="200" fill="#DE2910"/>
-          ${star(50, 50, 24)}${star(96, 22, 8)}${star(114, 42, 8)}${star(114, 68, 8)}${star(96, 88, 8)}
-        `;
-      },
-    },
-    {
-      id: 'ru', name: 'ロシア', aliases: ['ろしあ', 'ロシア連邦'], region: 'ヨーロッパ',
-      atk: 90, def: 88, spd: 76, sp: 84, special: 'シベリア極寒ブリザード',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#FFFFFF"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#0039A6"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#D52B1E"/>
-        `;
-      },
-    },
-    {
-      id: 'nl', name: 'オランダ', aliases: ['おらんだ'], region: 'ヨーロッパ',
-      atk: 80, def: 84, spd: 85, sp: 87, special: '風車とチューリップ旋風',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#AE1C28"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#21468B"/>
-        `;
-      },
-    },
-    {
-      id: 'pl', name: 'ポーランド', aliases: ['ぽーらんど'], region: 'ヨーロッパ',
-      atk: 82, def: 83, spd: 82, sp: 84, special: '白鷲のウィングド・フサール',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#FFFFFF"/>
-          <rect x="0" y="100" width="300" height="100" fill="#DC143C"/>
-        `;
-      },
-    },
-    {
-      id: 'be', name: 'ベルギー', aliases: ['べるぎー'], region: 'ヨーロッパ',
-      atk: 79, def: 82, spd: 84, sp: 88, special: 'ロイヤル・ショコラ流星群',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#000000"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FDDA24"/>
-          <rect x="200" y="0" width="100" height="200" fill="#EF3340"/>
-        `;
-      },
-    },
-    {
-      id: 'at', name: 'オーストリア', aliases: ['おーすとりあ'], region: 'ヨーロッパ',
-      atk: 78, def: 84, spd: 81, sp: 90, special: 'ウィーン交響楽・ソニック波',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="66.7" fill="#ED2939"/>
-          <rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/>
-          <rect x="0" y="133.3" width="300" height="66.7" fill="#ED2939"/>
-        `;
-      },
-    },
-    {
-      id: 'dk', name: 'デンマーク', aliases: ['でんまーく'], region: 'ヨーロッパ',
-      atk: 80, def: 85, spd: 83, sp: 87, special: 'ヴァイキング・ダンネブロ斬',
-      render() {
-        return `
-          <rect width="300" height="200" fill="#C60C30"/>
-          <rect x="86" y="0" width="28" height="200" fill="#FFFFFF"/>
-          <rect x="0" y="86" width="300" height="28" fill="#FFFFFF"/>
-        `;
-      },
-    },
-    {
-      id: 'ie', name: 'アイルランド', aliases: ['あいるらんど'], region: 'ヨーロッパ',
-      atk: 78, def: 82, spd: 86, sp: 88, special: 'エメラルド・ケルトの祝福',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#169B62"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/>
-          <rect x="200" y="0" width="100" height="200" fill="#FF883E"/>
-        `;
-      },
-    },
-    {
-      id: 'pt', name: 'ポルトガル', aliases: ['ぽるとがる'], region: 'ヨーロッパ',
-      atk: 82, def: 80, spd: 86, sp: 88, special: '大航海時代・アトランティック砲',
-      render() {
-        return `
-          <rect x="0" y="0" width="120" height="200" fill="#006600"/>
-          <rect x="120" y="0" width="180" height="200" fill="#FF0000"/>
-          <circle cx="120" cy="100" r="34" fill="#FFCC00" stroke="#996600" stroke-width="2"/>
-          <rect x="106" y="82" width="28" height="36" rx="6" fill="#FF0000" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="112" y="88" width="16" height="24" rx="3" fill="#FFFFFF"/>
-        `;
-      },
-    },
-    {
-      id: 'sg', name: 'シンガポール', aliases: ['しんがぽーる'], region: 'アジア',
-      atk: 80, def: 86, spd: 90, sp: 88, special: 'マーライオン・ハイドロキャノン',
-      render() {
-        return `
-          <rect x="0" y="0" width="300" height="100" fill="#EF3340"/>
-          <rect x="0" y="100" width="300" height="100" fill="#FFFFFF"/>
-          <circle cx="62" cy="50" r="32" fill="#FFFFFF"/>
-          <circle cx="74" cy="50" r="28" fill="#EF3340"/>
-          <circle cx="88" cy="36" r="4" fill="#FFFFFF"/>
-          <circle cx="102" cy="46" r="4" fill="#FFFFFF"/>
-          <circle cx="96" cy="62" r="4" fill="#FFFFFF"/>
-          <circle cx="80" cy="62" r="4" fill="#FFFFFF"/>
-          <circle cx="74" cy="46" r="4" fill="#FFFFFF"/>
-        `;
-      },
-    },
-    {
-      id: 'pe', name: 'ペルー', aliases: ['ぺるー'], region: '南アメリカ',
-      atk: 80, def: 81, spd: 82, sp: 89, special: 'マチュピチュ空中都市の光',
-      render() {
-        return `
-          <rect x="0" y="0" width="100" height="200" fill="#D91023"/>
-          <rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/>
-          <rect x="200" y="0" width="100" height="200" fill="#D91023"/>
-        `;
-      },
-    },
-    {
-      id: 'tw', name: '台湾', aliases: ['たいわん', '中華民国'], region: 'アジア',
-      atk: 81, def: 84, spd: 89, sp: 87, special: '青天白日・半導体レーザー',
-      render() {
-        let rays = '';
-        for (let i = 0; i < 12; i++) {
-          rays += `<polygon points="75,20 80,42 70,42" fill="#FFFFFF" transform="rotate(${i * 30} 75 50)"/>`;
-        }
-        return `
-          <rect width="300" height="200" fill="#FE0000"/>
-          <rect width="150" height="100" fill="#000095"/>
-          ${rays}
-          <circle cx="75" cy="50" r="16" fill="#000095"/>
-          <circle cx="75" cy="50" r="13" fill="#FFFFFF"/>
-        `;
-      },
-    },
-  ];
-
-  // Build unified fighter roster
-  function buildRoster() {
-    const list = window.COUNTRIES_DATA.map((c) => {
-      const p = BATTLE_PROFILES[c.id] || { aliases: [], atk: 80, def: 80, spd: 80, sp: 80, special: 'ナショナル・ストライク' };
-      return {
-        id: c.id,
-        name: c.name,
-        en: c.en,
-        region: c.region,
-        aliases: p.aliases || [],
-        atk: p.atk,
-        def: p.def,
-        spd: p.spd,
-        sp: p.sp,
-        special: p.special,
-        render: c.render,
-      };
-    });
-    EXTRA_COUNTRIES.forEach((ec) => {
-      list.push({
-        id: ec.id,
-        name: ec.name,
-        en: ec.id.toUpperCase(),
-        region: ec.region,
-        aliases: ec.aliases || [],
-        atk: ec.atk,
-        def: ec.def,
-        spd: ec.spd,
-        sp: ec.sp,
-        special: ec.special,
-        render: ec.render,
-      });
-    });
-    return list;
-  }
-
-  let ROSTER = [];
-
-  function normalizeText(str) {
-    return (str || '')
-      .trim()
-      .toLowerCase()
-      .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60)) // Katakana -> Hiragana
-      .replace(/\s+/g, '');
-  }
+  const REGION_SPECIALS = {
+    'アジア': ['オリエンタル・ドラゴン閃', 'アジア疾風ストライク', 'シルクロード光波'],
+    'ヨーロッパ': ['ロイヤル・クレスト斬', 'コンチネンタル・ブリッツ', '古城の騎士団ラッシュ'],
+    '北・中央アメリカ': ['アトランティック・ストーム', 'カリビアン・サンフレア', 'フロンティア・キャノン'],
+    '南アメリカ': ['アンデス・サンダーボルト', 'アマゾン・テンペスト', '南十字メテオ'],
+    'アフリカ': ['サバンナ・ライオンファング', 'グレートリフト・インパクト', '太陽のオアシス波'],
+    'オセアニア': ['パシフィック・タイダルウェーブ', 'コーラルリーフ・バースト', 'サザンクロス閃光'],
+    '未承認・一部承認': ['デファクト・インディペンデンス砲', '国境突破ブレイカー'],
+  };
 
   function hashString(str) {
     let h = 2166136261;
@@ -259,6 +85,38 @@
       h = Math.imul(h, 16777619);
     }
     return Math.abs(h);
+  }
+
+  function buildRoster() {
+    return window.COUNTRIES_DATA.map((c) => {
+      const p = CURATED_PROFILES[c.id];
+      const h = hashString(c.id + c.name);
+      const pool = REGION_SPECIALS[c.region] || REGION_SPECIALS['アジア'];
+      return {
+        id: c.id,
+        name: c.name,
+        en: c.en,
+        region: c.region,
+        unrecognized: c.unrecognized,
+        aliases: c.aliases || [],
+        atk: p ? p.atk : 74 + (h % 17),
+        def: p ? p.def : 74 + ((h >> 3) % 17),
+        spd: p ? p.spd : 74 + ((h >> 6) % 17),
+        sp: p ? p.sp : 76 + ((h >> 9) % 16),
+        special: p ? p.special : `${c.name}・${pool[h % pool.length]}`,
+        renderHtml: c.renderHtml,
+      };
+    });
+  }
+
+  let ROSTER = [];
+
+  function normalizeText(str) {
+    return (str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+      .replace(/\s+/g, '');
   }
 
   function makeCustomFighter(rawName) {
@@ -270,33 +128,28 @@
       ['#15803D', '#F59E0B', '#FFFFFF'],
       ['#7C3AED', '#FDE047', '#FFFFFF'],
       ['#0F766E', '#F97316', '#FFFFFF'],
-      ['#B91C1C', '#38BDF8', '#FFFFFF'],
     ];
     const [c1, c2, c3] = palettes[h % palettes.length];
-    const specials = [
-      'ワールド・ブレイカー',
-      'クロスボーダー・インパクト',
-      'レジェンド・エンブレム斬',
-      'グレート・フラッグストーム',
-      'ライジング・ネイション砲',
-    ];
     return {
       id: `custom_${h}`,
       name: clean,
       en: 'CUSTOM',
       region: 'カスタム参戦',
+      unrecognized: false,
       aliases: [],
-      atk: 74 + (h % 18),
-      def: 74 + ((h >> 3) % 18),
-      spd: 74 + ((h >> 6) % 18),
+      atk: 75 + (h % 18),
+      def: 75 + ((h >> 3) % 18),
+      spd: 75 + ((h >> 6) % 18),
       sp: 78 + ((h >> 9) % 16),
-      special: `${clean}・${specials[h % specials.length]}`,
-      render() {
+      special: `${clean}・ワールドブレイカー`,
+      renderHtml() {
         return `
-          <rect width="300" height="200" fill="${c1}"/>
-          <polygon points="0,0 140,100 0,200" fill="${c2}"/>
-          <circle cx="185" cy="100" r="42" fill="${c3}" opacity="0.92"/>
-          <text x="185" y="103" text-anchor="middle" dominant-baseline="central" fill="${c1}" font-size="34" font-weight="800" font-family="Noto Sans JP, sans-serif">${clean.slice(0, 1)}</text>
+          <svg class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="200" fill="${c1}"/>
+            <polygon points="0,0 140,100 0,200" fill="${c2}"/>
+            <circle cx="185" cy="100" r="42" fill="${c3}" opacity="0.92"/>
+            <text x="185" y="103" text-anchor="middle" dominant-baseline="central" fill="${c1}" font-size="34" font-weight="800" font-family="Noto Sans JP, sans-serif">${clean.slice(0, 1)}</text>
+          </svg>
         `;
       },
     };
@@ -306,34 +159,32 @@
     const q = normalizeText(inputStr);
     if (!q) return null;
 
-    // 1. Exact match on name or alias
     for (const c of ROSTER) {
       if (normalizeText(c.name) === q) return c;
       if (c.en && normalizeText(c.en) === q) return c;
       if (c.aliases.some((a) => normalizeText(a) === q)) return c;
     }
 
-    // 2. Prefix / partial match
     for (const c of ROSTER) {
       if (normalizeText(c.name).includes(q)) return c;
       if (c.aliases.some((a) => normalizeText(a).includes(q))) return c;
+      if (c.en && normalizeText(c.en).includes(q)) return c;
     }
 
-    // 3. Fallback custom fighter so ANY Japanese country name can battle!
     return makeCustomFighter(inputStr);
   }
 
   function searchCandidates(inputStr) {
     const q = normalizeText(inputStr);
-    if (!q) return ROSTER.slice(0, 8);
+    if (!q) return ROSTER.slice(0, 10);
     return ROSTER.filter((c) => {
       if (normalizeText(c.name).includes(q)) return true;
       if (c.aliases.some((a) => normalizeText(a).includes(q))) return true;
+      if (c.en && normalizeText(c.en).includes(q)) return true;
       return false;
-    }).slice(0, 8);
+    }).slice(0, 10);
   }
 
-  // DOM
   const els = {
     input1: document.getElementById('battle-input-1'),
     input2: document.getElementById('battle-input-2'),
@@ -388,12 +239,11 @@
       box.innerHTML = `<div class="preview-empty">国名を入力すると国旗が表示されます</div>`;
       return;
     }
+    const badge = f.unrecognized ? `<span class="unrec-tag">未承認・一部承認</span>` : '';
     box.innerHTML = `
-      <div class="preview-flag">
-        <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${f.render()}</svg>
-      </div>
+      <div class="preview-flag">${f.renderHtml()}</div>
       <div class="preview-info">
-        <div class="preview-name">${f.name}</div>
+        <div class="preview-name">${f.name} ${badge}</div>
         <div class="preview-special">必殺：${f.special}</div>
       </div>
     `;
@@ -411,8 +261,9 @@
       .map(
         (c) => `
           <button class="suggest-item" type="button" data-name="${c.name}">
-            <span class="suggest-mini-flag"><svg viewBox="0 0 300 200">${c.render()}</svg></span>
+            <span class="suggest-mini-flag">${c.renderHtml()}</span>
             <span>${c.name}</span>
+            ${c.unrecognized ? `<span class="unrec-mini">未承認</span>` : ''}
           </button>
         `
       )
@@ -481,7 +332,7 @@
     const name2 = els.input2.value.trim();
 
     if (!name1 || !name2) {
-      els.battleError.textContent = '2つの国名を入力してください（例：日本 と アメリカ）';
+      els.battleError.textContent = '2つの国名を入力してください（例：日本 と ソマリランド）';
       els.battleError.classList.remove('hidden');
       return;
     }
@@ -509,8 +360,8 @@
 
     els.fighterName1.textContent = f1.name;
     els.fighterName2.textContent = f2.name;
-    els.fighterFlag1.innerHTML = f1.render();
-    els.fighterFlag2.innerHTML = f2.render();
+    els.fighterFlag1.innerHTML = f1.renderHtml();
+    els.fighterFlag2.innerHTML = f2.renderHtml();
     els.fighterStats1.textContent = `ATK ${f1.atk} / DEF ${f1.def} / SPD ${f1.spd}`;
     els.fighterStats2.textContent = `ATK ${f2.atk} / DEF ${f2.def} / SPD ${f2.spd}`;
     els.fighterCrown1.classList.add('hidden');
@@ -529,7 +380,6 @@
 
     addLog(`⚔️ ${f1.name} と ${f2.name} が激突！`, 'start');
 
-    // Faster country moves first (with slight randomness)
     let turnIdx = f1.spd + Math.random() * 10 >= f2.spd + Math.random() * 10 ? 0 : 1;
     let turnNum = 0;
 
@@ -542,7 +392,6 @@
       const atkCard = atkSlot === 0 ? els.fighterCard1 : els.fighterCard2;
       const defCard = defSlot === 0 ? els.fighterCard1 : els.fighterCard2;
 
-      // Reset animation classes
       atkCard.classList.remove('lunge-right', 'lunge-left', 'special-glow');
       defCard.classList.remove('hit-shake');
       void atkCard.offsetWidth;
@@ -604,7 +453,6 @@
       updateFighterBars(2, state[1].hp, state[1].maxHp, state[1].sp);
 
       if (D.hp <= 0) {
-        // Battle Over!
         const winCard = atkSlot === 0 ? els.fighterCard1 : els.fighterCard2;
         const loseCard = defSlot === 0 ? els.fighterCard1 : els.fighterCard2;
         const winCrown = atkSlot === 0 ? els.fighterCrown1 : els.fighterCrown2;

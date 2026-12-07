@@ -43,7 +43,7 @@
             <path d="M3 16.5A2.5 2.5 0 0 1 5.5 14H17"/>
           </svg>
           <span>国旗図鑑</span>
-          <span class="pill-badge">36カ国</span>
+          <span class="pill-badge">206カ国</span>
         </button>
 
         <button id="btn-sound" class="icon-btn icon-only" type="button" aria-label="効果音のオンオフ" title="効果音のオンオフ">
@@ -70,8 +70,8 @@
       <div class="hero-card">
         <div class="hero-top">
           <div class="hero-copy">
-            <h2>国旗・首都・豆知識に<br class="sp-br" />挑戦しよう</h2>
-            <p>世界36カ国の国旗と24問の厳選トリビアから、毎回ランダムで10問出題。連続正解でコンボボーナスを狙おう！</p>
+            <h2>世界中の国旗・首都・豆知識に<br class="sp-br" />挑戦しよう</h2>
+            <p>国連加盟国＋未承認・一部承認国家を含む<strong>全206カ国</strong>と28問の厳選トリビアを収録！国バトルでも全国が参戦可能。</p>
           </div>
           <div class="hero-stats">
             <div class="mini-stat">
@@ -99,7 +99,7 @@
             <button class="mode-card" data-mode="flag-to-name" type="button">
               <div class="mode-card-top">
                 <span class="mode-title">国旗 → 国名</span>
-                <span class="mode-tag">36カ国</span>
+                <span class="mode-tag">206カ国</span>
               </div>
               <p class="mode-desc">表示された国旗を見て、正しい国名を4択から選ぶ</p>
             </button>
@@ -123,18 +123,27 @@
             <button class="mode-card" data-mode="trivia" type="button">
               <div class="mode-card-top">
                 <span class="mode-title">国旗トリビア</span>
-                <span class="mode-tag">24問</span>
+                <span class="mode-tag">28問</span>
               </div>
-              <p class="mode-desc">色の意味やユニークな由来など、国と国旗の豆知識</p>
+              <p class="mode-desc">色の意味や未承認国家の豆知識など厳選クイズ</p>
             </button>
 
             <button class="mode-card mode-card-battle" data-mode="battle" type="button">
               <div class="mode-card-top">
                 <span class="mode-title">⚔️ 国バトル</span>
-                <span class="mode-tag tag-battle">NEW</span>
+                <span class="mode-tag tag-battle">全206カ国</span>
               </div>
-              <p class="mode-desc">好きな2つの国名を日本語で入力して対戦させる！</p>
+              <p class="mode-desc">未承認国家を含む全国から好きな2カ国を日本語入力で対戦！</p>
             </button>
+          </div>
+        </div>
+
+        <div class="scope-row">
+          <span class="scope-label">クイズの出題範囲：</span>
+          <div class="scope-pills" role="group" aria-label="出題範囲">
+            <button class="scope-btn active" data-scope="all" type="button">全国206カ国（未承認含む）</button>
+            <button class="scope-btn" data-scope="featured" type="button">主要40カ国（入門）</button>
+            <button class="scope-btn" data-scope="unrecognized" type="button">未承認・一部承認のみ（12）</button>
           </div>
         </div>
 
@@ -194,7 +203,7 @@
 
         <div id="q-flag-stage" class="flag-stage">
           <div class="flag-display-frame">
-            <svg id="q-flag-svg" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div id="q-flag-holder" class="flag-holder"></div>
             <div class="flag-sheen" aria-hidden="true"></div>
           </div>
         </div>
@@ -298,9 +307,9 @@
         <div class="preset-row">
           <span class="preset-label">人気の対戦カード：</span>
           <button class="preset-chip" data-p1="日本" data-p2="アメリカ合衆国" type="button">日本 vs アメリカ</button>
-          <button class="preset-chip" data-p1="イギリス" data-p2="フランス" type="button">イギリス vs フランス</button>
-          <button class="preset-chip" data-p1="ブラジル" data-p2="アルゼンチン" type="button">ブラジル vs アルゼンチン</button>
-          <button class="preset-chip" data-p1="日本" data-p2="大韓民国" type="button">日本 vs 韓国</button>
+          <button class="preset-chip" data-p1="ソマリランド" data-p2="ソマリア" type="button">ソマリランド vs ソマリア</button>
+          <button class="preset-chip" data-p1="台湾（中華民国）" data-p2="中華人民共和国" type="button">台湾 vs 中国</button>
+          <button class="preset-chip" data-p1="沿ドニエストル" data-p2="シーランド公国" type="button">沿ドニエストル vs シーランド公国</button>
         </div>
 
         <p id="battle-error" class="battle-error hidden" role="alert"></p>
@@ -331,7 +340,7 @@
               <h3 id="fighter-name-1" class="fighter-name">日本</h3>
             </div>
             <div class="fighter-flag-box">
-              <svg id="fighter-flag-1" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="fighter-flag-1" class="flag-holder"></div>
               <div class="flag-sheen" aria-hidden="true"></div>
             </div>
             <div class="bar-row">
@@ -356,7 +365,7 @@
               <h3 id="fighter-name-2" class="fighter-name">アメリカ合衆国</h3>
             </div>
             <div class="fighter-flag-box">
-              <svg id="fighter-flag-2" class="flag-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="fighter-flag-2" class="flag-holder"></div>
               <div class="flag-sheen" aria-hidden="true"></div>
             </div>
             <div class="bar-row">
@@ -381,18 +390,22 @@
   </main>
 
   <!-- ===================================================================
-       36-COUNTRY FLAG ATLAS MODAL
+       206-COUNTRY FLAG ATLAS MODAL
        =================================================================== -->
   <div id="atlas-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="atlas-title">
     <div class="modal-card atlas-card">
       <div class="atlas-header">
         <div>
-          <h2 id="atlas-title" class="atlas-title">世界の国旗図鑑（全36カ国）</h2>
-          <p class="atlas-sub">国旗・首都・豆知識をいつでもチェックできます</p>
+          <h2 id="atlas-title" class="atlas-title">世界の国旗図鑑（全206カ国・未承認国家含む）</h2>
+          <p class="atlas-sub">国名・首都を日本語で検索したり、地域別に一覧できます</p>
         </div>
         <button id="btn-close-atlas" class="close-btn" type="button" aria-label="閉じる">✕</button>
       </div>
 
+      <div class="atlas-toolbar">
+        <input id="atlas-search" class="atlas-search" type="search" placeholder="国名・首都で検索（例：ソマリランド、ネパール、パリ...）" autocomplete="off" />
+        <span id="atlas-count" class="atlas-count mono">206 件表示</span>
+      </div>
       <div id="atlas-filters" class="atlas-filters" role="tablist" aria-label="地域フィルター"></div>
       <div id="atlas-grid" class="atlas-grid"></div>
     </div>
